@@ -25,6 +25,8 @@ from packages.core.auth_error_codes import (
     TOKEN_EXPIRED,
     TOKEN_VERIFICATION_FAILED,
 )
+from packages.core.audit.log_helper import access_step
+from packages.core.audit.constants import AuditMessage, AuditAction
 from packages.core.config import settings
 
 log = structlog.get_logger("security")
@@ -64,7 +66,14 @@ def _allowed_client_ids() -> set[str]:
 def _validate_authorized_party(payload: dict[str, Any]) -> None:
     allowed_clients = _allowed_client_ids()
     if not allowed_clients:
-        log.error("token_verification_failed", reason=ALLOWED_CLIENTS_NOT_CONFIGURED)
+        access_step(
+            AuditMessage.SECURITY_TOKEN_VALIDATE,
+            step="validation_failed",
+            action=AuditAction.SECURITY_TOKEN_VALIDATE,
+            task_name="security.validate_authorized_party",
+            level="error",
+            reason=ALLOWED_CLIENTS_NOT_CONFIGURED,
+        )
         raise _auth_exception(
             ALLOWED_CLIENTS_NOT_CONFIGURED,
             "Allowed Keycloak client IDs are not configured",
@@ -72,7 +81,15 @@ def _validate_authorized_party(payload: dict[str, Any]) -> None:
 
     client_id = payload.get("azp")
     if client_id not in allowed_clients:
-        log.warning("token_verification_failed", reason=INVALID_CLIENT, azp=client_id)
+        access_step(
+            AuditMessage.SECURITY_TOKEN_VALIDATE,
+            step="validation_failed",
+            action=AuditAction.SECURITY_TOKEN_VALIDATE,
+            task_name="security.validate_authorized_party",
+            level="warning",
+            reason=INVALID_CLIENT,
+            azp=client_id,
+        )
         raise _auth_exception(
             INVALID_CLIENT,
             "Token authorized party is not allowed",
@@ -103,19 +120,54 @@ async def verify_token(token: str) -> dict[str, Any]:
             # by the outer except blocks below, avoiding an infinite retry loop.
             return _decode_token(token, force_refresh_jwks=True)
     except ExpiredSignatureError:
-        log.warning("token_verification_failed", reason=TOKEN_EXPIRED)
+        access_step(
+            AuditMessage.SECURITY_TOKEN_VALIDATE,
+            step="validation_failed",
+            action=AuditAction.SECURITY_TOKEN_VALIDATE,
+            task_name="security.verify_token",
+            level="warning",
+            reason=TOKEN_EXPIRED,
+        )
         raise _auth_exception(TOKEN_EXPIRED, AUTH_ERROR_MESSAGES[TOKEN_EXPIRED])
     except InvalidIssuerError:
-        log.warning("token_verification_failed", reason=INVALID_ISSUER)
+        access_step(
+            AuditMessage.SECURITY_TOKEN_VALIDATE,
+            step="validation_failed",
+            action=AuditAction.SECURITY_TOKEN_VALIDATE,
+            task_name="security.verify_token",
+            level="warning",
+            reason=INVALID_ISSUER,
+        )
         raise _auth_exception(INVALID_ISSUER, AUTH_ERROR_MESSAGES[INVALID_ISSUER])
     except InvalidAudienceError:
-        log.warning("token_verification_failed", reason=INVALID_AUDIENCE)
+        access_step(
+            AuditMessage.SECURITY_TOKEN_VALIDATE,
+            step="validation_failed",
+            action=AuditAction.SECURITY_TOKEN_VALIDATE,
+            task_name="security.verify_token",
+            level="warning",
+            reason=INVALID_AUDIENCE,
+        )
         raise _auth_exception(INVALID_AUDIENCE, AUTH_ERROR_MESSAGES[INVALID_AUDIENCE])
     except PyJWKClientError:
-        log.warning("token_verification_failed", reason="JWKS_FETCH_FAILED")
+        access_step(
+            AuditMessage.SECURITY_TOKEN_VALIDATE,
+            step="validation_failed",
+            action=AuditAction.SECURITY_TOKEN_VALIDATE,
+            task_name="security.verify_token",
+            level="warning",
+            reason="JWKS_FETCH_FAILED",
+        )
         raise _auth_exception(TOKEN_VERIFICATION_FAILED, AUTH_ERROR_MESSAGES[TOKEN_VERIFICATION_FAILED])
     except InvalidTokenError:
-        log.warning("token_verification_failed", reason=INVALID_TOKEN)
+        access_step(
+            AuditMessage.SECURITY_TOKEN_VALIDATE,
+            step="validation_failed",
+            action=AuditAction.SECURITY_TOKEN_VALIDATE,
+            task_name="security.verify_token",
+            level="warning",
+            reason=INVALID_TOKEN,
+        )
         raise _auth_exception(INVALID_TOKEN, "Token is invalid")
 
     except HTTPException:
@@ -129,7 +181,14 @@ async def verify_token(token: str) -> dict[str, Any]:
 def claims_to_auth_user(claims: dict[str, Any]) -> AuthUser:
     subject = claims.get("sub")
     if not subject:
-        log.warning("token_verification_failed", reason="INVALID_TOKEN_CLAIMS")
+        access_step(
+            AuditMessage.SECURITY_TOKEN_VALIDATE,
+            step="validation_failed",
+            action=AuditAction.SECURITY_TOKEN_VALIDATE,
+            task_name="security.claims_to_auth_user",
+            level="warning",
+            reason="INVALID_TOKEN_CLAIMS",
+        )
         raise _auth_exception("INVALID_TOKEN_CLAIMS", "Token subject is missing")
     
     realm_access = claims.get("realm_access") or {}

@@ -18,7 +18,9 @@ from packages.core.auth_error_codes import (
     INVALID_AUTH_SCHEME,
     INVALID_TOKEN,
 )
+from packages.core.audit.constants import AuditAction, AuditMessage
 from packages.core.auth_user import AuthUser
+from packages.core.audit.log_helper import access_step
 from packages.core.security import claims_to_auth_user, verify_token
 
 logger = logging.getLogger(__name__)
@@ -54,6 +56,17 @@ def _raise_auth_exception(
     request: Request,
     token: str | None = None,
 ) -> None:
+    access_step(
+        AuditMessage.API_AUTH,
+        step="validation_failed",
+        action=AuditAction.AUTH_VALIDATE_TOKEN,
+        task_name="auth.get_current_user",
+        level="warning",
+        code=code,
+        reason=message,
+        path=request.url.path,
+        method=request.method,
+    )
     _record_auth_audit_event(
         action=AUTH_FAILED,
         code=code,
@@ -101,6 +114,18 @@ async def get_current_user(
         code = detail.get("code", "AUTH_FAILED")
         message = detail.get("message", "Authentication failed")
 
+        access_step(
+            AuditMessage.API_AUTH,
+            step="validation_failed",
+            action=AuditAction.AUTH_VERIFY_TOKEN,
+            task_name="auth.get_current_user",
+            level="warning",
+            code=code,
+            reason=message,
+            path=request.url.path,
+            method=request.method,
+        )
+
         _record_auth_audit_event(
             action=AUTH_FAILED,
             code=code,
@@ -118,6 +143,20 @@ def require_role(required_role: str) -> Callable[..., Any]:
         current_user: AuthUser = Depends(get_current_user),
     ) -> AuthUser:
         if required_role not in current_user.roles:
+            access_step(
+                AuditMessage.API_AUTH,
+                step="validation_failed",
+                action=AuditAction.AUTH_REQUIRE_ROLE,
+                task_name="auth.require_role",
+                level="warning",
+                code=INSUFFICIENT_ROLE,
+                reason="insufficient_role",
+                required_role=required_role,
+                user_roles=current_user.roles,
+                keycloak_id=current_user.sub,
+                path=request.url.path,
+                method=request.method,
+            )
             _record_auth_audit_event(
                 action=AUTH_FORBIDDEN,
                 code=INSUFFICIENT_ROLE,
