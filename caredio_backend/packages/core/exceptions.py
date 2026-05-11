@@ -1,24 +1,10 @@
-# packages/core/exceptions.py
-
 class IntegrityError(Exception):
-    """무결성 검증 실패 베이스 예외"""
-    pass
-class HashMismatchError(Exception):
-    """해시 불일치 - 데이터 변조 가능성"""
-    
-    def __init__(self, expected: str, actual: str, target: str = ""):
-        self.expected = expected
-        self.actual = actual
-        self.target = target
-        super().__init__(
-            f"Hash mismatch{' for ' + target if target else ''}: "
-            f"expected={expected[:12]}..., actual={actual[:12]}..."
-        )
+    """무결성 검증 관련 기본 예외입니다."""
+
 
 class FileNotFoundIntegrityError(IntegrityError):
-    """무결성 검증할 파일을 찾을 수 없음"""
-    pass
+    """무결성 검증 대상 파일을 찾을 수 없을 때 사용하는 예외입니다."""
+
 
 class StorageTypeError(IntegrityError):
-    """알 수 없는 storage_type"""
-    pass
+    """지원하지 않는 storage_type일 때 사용하는 예외입니다."""

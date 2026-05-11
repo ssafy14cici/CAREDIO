@@ -1,5 +1,6 @@
 # packages/core/storage.py
 
+import shutil
 from pathlib import Path
 from typing import Union, Literal
 
@@ -13,6 +14,14 @@ from packages.core.exceptions import StorageTypeError, FileNotFoundIntegrityErro
 log = structlog.get_logger("storage")
 
 StorageType = Literal["LOCAL", "S3"]
+
+
+def _use_local_s3_storage() -> bool:
+    return settings.APP_ENV == "dev"
+
+
+def _local_s3_path(s3_key: str) -> Path:
+    return Path(settings.S3_LOCAL_DIR) / s3_key
 
 
 # ── 파일 읽기 ─────────────────────────────────────────────────
@@ -44,6 +53,20 @@ def _read_local(file_path: str) -> bytes:
 
 def _read_s3(s3_key: str) -> bytes:
     """S3에서 파일 읽기"""
+    if _use_local_s3_storage():
+        path = _local_s3_path(s3_key)
+        if not path.exists():
+            log.error("file_read_failed", reason="LOCAL_S3_FILE_NOT_FOUND", s3_key=s3_key, file_path=str(path))
+            raise FileNotFoundIntegrityError(f"Local S3 file not found: {s3_key}")
+        try:
+            data = path.read_bytes()
+        except OSError as ex:
+            log.exception("file_read_failed", reason="LOCAL_S3_READ_ERROR", s3_key=s3_key, file_path=str(path), error=str(ex))
+            raise
+
+        log.info("file_read_success", storage_type="S3_LOCAL", s3_key=s3_key, file_path=str(path), size=len(data))
+        return data
+
     s3 = get_s3_client()
     try:
         response = s3.get_object(
@@ -93,6 +116,32 @@ def upload_to_s3(local_path: str, s3_key: str) -> str:
             local_exists=False,
         )
         raise FileNotFoundIntegrityError(f"Local file not found: {local_path}")
+
+    if _use_local_s3_storage():
+        target = _local_s3_path(s3_key)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            shutil.copy2(local, target)
+        except OSError as ex:
+            log.exception(
+                "s3_upload_failed",
+                reason="LOCAL_S3_COPY_ERROR",
+                key=s3_key,
+                local_path=local_path,
+                target_path=str(target),
+                error=str(ex),
+            )
+            raise
+
+        log.info(
+            "s3_upload_success",
+            storage_type="S3_LOCAL",
+            key=s3_key,
+            local_path=local_path,
+            target_path=str(target),
+            size=target.stat().st_size,
+        )
+        return s3_key
 
     s3 = get_s3_client()
 
@@ -149,6 +198,21 @@ def delete_local_file(file_path: str) -> None:
 
 
 def delete_s3_file(s3_key: str) -> None:
+    """Delete a file from S3 or local S3 storage in dev."""
+    if _use_local_s3_storage():
+        path = _local_s3_path(s3_key)
+        if not path.exists():
+            log.info("s3_file_delete_skipped", storage_type="S3_LOCAL", reason="FILE_NOT_EXIST", s3_key=s3_key, file_path=str(path))
+            return
+        try:
+            path.unlink()
+        except OSError as ex:
+            log.exception("s3_file_delete_failed", storage_type="S3_LOCAL", reason="OS_ERROR", s3_key=s3_key, file_path=str(path), error=str(ex))
+            raise
+
+        log.info("s3_file_deleted", storage_type="S3_LOCAL", s3_key=s3_key, file_path=str(path))
+        return
+
     """S3 파일 삭제"""
     s3 = get_s3_client()
     try:

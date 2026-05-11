@@ -59,6 +59,7 @@ class Settings(BaseSettings):
     AWS_SECRET_ACCESS_KEY: str
     
     S3_BUCKET_NAME: str
+    S3_LOCAL_DIR: str = "./storage/s3"
     S3_PREFIX_RAW: str = "ecg/raw"
     S3_PREFIX_PREPROCESSED: str = "ecg/preprocessed"
     S3_PREFIX_MERGED: str = "ecg/merged"

@@ -73,8 +73,8 @@ def verify_hash_bytes(expected: str, data: bytes) -> bool:
 
     """
     actual = compute_sha256_from_bytes(data)
-    
-    return actual.lower() == expected.lower()
+
+    return actual == expected
 
 
 def verify_hash_file(expected: str, file_path: Union[str, Path]) -> bool:
@@ -89,4 +89,4 @@ def verify_hash_file(expected: str, file_path: Union[str, Path]) -> bool:
         True: 파일 무결성 OK / False: 변조됨
     """
     actual = compute_sha256_from_file(file_path)
-    return actual.lower() == expected.lower()
+    return actual == expected

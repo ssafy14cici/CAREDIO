@@ -1,21 +1,32 @@
-# packages/core/integrity.py
-#
-# ─────────────────────────────────────────────────────────────
-# 역할: 무결성 검증 비즈니스 로직
-# ─────────────────────────────────────────────────────────────
+from packages.core.audit.log_helper import access_step
+from packages.core.hash_util import compute_sha256_from_bytes, compute_sha256_from_file
+from packages.core.storage import StorageType, read_file_bytes
 
-import structlog
 
-from packages.core.hash_util import (
-    compute_sha256_from_bytes,
-    verify_hash_bytes,
-)
-from packages.core.storage import read_file_bytes, StorageType
-from packages.core.exceptions import HashMismatchError
+def _is_sha256_hex(value: str) -> bool:
+    """값이 64자리 소문자 SHA-256 hex 문자열인지 확인합니다."""
+    return len(value) == 64 and all(char in "0123456789abcdef" for char in value)
 
-# structlog logger
-# 이 모듈에서 발생하는 로그는 "integrity" 카테고리로 분류됨
-log = structlog.get_logger("integrity")
+
+def _hash_log_fields(expected_hash: str, actual_hash: str) -> dict:
+    """전체 해시를 남기지 않고 로그용 해시 요약 필드를 만듭니다."""
+    return {
+        "expected_prefix": expected_hash[:16],
+        "expected_suffix": expected_hash[-8:],
+        "expected_len": len(expected_hash),
+        "actual_prefix": actual_hash[:16],
+        "actual_suffix": actual_hash[-8:],
+        "actual_len": len(actual_hash),
+    }
+
+
+def _hash_mismatch_error(target_id: str, expected_hash: str, actual_hash: str) -> ValueError:
+    """두 SHA-256 해시가 일치하지 않을 때 사용할 ValueError를 만듭니다."""
+    return ValueError(
+        f"Hash mismatch for {target_id}: "
+        f"expected={expected_hash[:16]}...{expected_hash[-8:]}, "
+        f"actual={actual_hash[:16]}...{actual_hash[-8:]}"
+    )
 
 
 def compute_and_verify_on_upload(
@@ -23,44 +34,43 @@ def compute_and_verify_on_upload(
     expected_hash: str,
     target_id: str = "",
 ) -> str:
-    """
-    업로드 시점의 무결성 검증.
-    
-    Args:
-        raw_data: 수신한 바이트 데이터 (예: ECG CSV 바이트)
-        expected_hash: 클라이언트가 전송한 hash
-        target_id: 로깅용 식별자 (예: "session=39, seq=12")
-    
-    Returns:
-        서버가 계산한 hash (DB 저장용)
-           → 변조된 hash일 수 있어서 신뢰 불가
-    
-    Raises:
-        HashMismatchError: hash 불일치 (데이터 변조 의심)
-    """
-
     computed_hash = compute_sha256_from_bytes(raw_data)
-    
-    # 비교 (대소문자 무관)
-    if computed_hash.lower() != expected_hash.lower():
-        log.error(
-            "hash_mismatch_on_upload",
+
+    if not _is_sha256_hex(expected_hash):
+        access_step(
+            "hash_invalid_on_upload",
+            step="hash_verify",
+            action="hash.upload_verify",
+            task_name="integrity.upload_hash_verify",
+            level="error",
             target=target_id,
-            expected=expected_hash[:12],  
-            computed=computed_hash[:12],
+            reason="invalid_hash_format",
+            expected_len=len(expected_hash),
+            actual_len=len(computed_hash),
         )
-        # 커스텀 예외 발생
-        raise HashMismatchError(expected_hash, computed_hash, target_id)
-    
-    # 일치하면 정상
-    # INFO 레벨로 기록 (성공 케이스)
-    log.info(
+        raise ValueError(f"Invalid SHA-256 hash for {target_id}")
+
+    if computed_hash != expected_hash:
+        access_step(
+            "hash_mismatch_on_upload",
+            step="hash_verify",
+            action="hash.upload_verify",
+            task_name="integrity.upload_hash_verify",
+            level="error",
+            target=target_id,
+            reason="hash_mismatch",
+            **_hash_log_fields(expected_hash, computed_hash),
+        )
+        raise _hash_mismatch_error(target_id, expected_hash, computed_hash)
+
+    access_step(
         "hash_verified_on_upload",
+        step="hash_verify",
+        action="hash.upload_verify",
+        task_name="integrity.upload_hash_verify",
         target=target_id,
-        hash=computed_hash[:12],
+        sha256=computed_hash[:12],
     )
-    
-    # 서버가 계산한 hash 반환 (이걸 DB에 저장해야 함)
     return computed_hash
 
 
@@ -70,45 +80,98 @@ def verify_on_read(
     storage_type: StorageType = "LOCAL",
     target_id: str = "",
 ) -> bytes:
-    """
-    파일 조회 시점의 무결성 검증.
-    
-    Args:
-        file_path: 파일 경로
-        expected_hash: DB에 저장된 hash
-        storage_type: 'LOCAL' 또는 'S3'
-        target_id: 로깅용 식별자
-    
-    Returns:
-        검증 통과한 파일 바이트 데이터
-        호출자는 이 데이터를 안심하고 사용 가능
-    
-    Raises:
-        HashMismatchError: 변조 감지 → 절대 사용 금지
-        FileNotFoundIntegrityError: 파일 없음
-    """
     file_bytes = read_file_bytes(file_path, storage_type)
-    
-    # 2. hash 검증
-    if not verify_hash_bytes(expected_hash, file_bytes):
-        # 검증 실패 → 변조 감지
+
+    if not _is_sha256_hex(expected_hash):
         actual_hash = compute_sha256_from_bytes(file_bytes)
-        
-        log.error(
-            "hash_mismatch_on_read",
+        access_step(
+            "hash_invalid_on_read",
+            step="hash_verify",
+            action="hash.read_verify",
+            task_name="integrity.read_hash_verify",
+            level="error",
             target=target_id,
             file_path=file_path,
             storage_type=storage_type,
-            expected=expected_hash[:12],
-            actual=actual_hash[:12],
+            reason="invalid_hash_format",
+            expected_len=len(expected_hash),
+            actual_len=len(actual_hash),
         )
-        raise HashMismatchError(expected_hash, actual_hash, target_id)
-    
-    log.info(
+        raise ValueError(f"Invalid SHA-256 hash for {target_id}")
+
+    actual_hash = compute_sha256_from_bytes(file_bytes)
+    if actual_hash != expected_hash:
+        access_step(
+            "hash_mismatch_on_read",
+            step="hash_verify",
+            action="hash.read_verify",
+            task_name="integrity.read_hash_verify",
+            level="error",
+            target=target_id,
+            file_path=file_path,
+            storage_type=storage_type,
+            reason="hash_mismatch",
+            **_hash_log_fields(expected_hash, actual_hash),
+        )
+        raise _hash_mismatch_error(target_id, expected_hash, actual_hash)
+
+    access_step(
         "hash_verified_on_read",
+        step="hash_verify",
+        action="hash.read_verify",
+        task_name="integrity.read_hash_verify",
         target=target_id,
         file_path=file_path,
         storage_type=storage_type,
     )
-    
     return file_bytes
+
+
+def verify_file_hash_or_raise(
+    file_path: str,
+    expected_hash: str,
+    target_id: str = "",
+    task_name: str = "integrity.file_hash_verify",
+    action: str = "hash.verify",
+) -> str:
+    actual_hash = compute_sha256_from_file(file_path)
+
+    if not _is_sha256_hex(expected_hash):
+        access_step(
+            "hash_verify_failed",
+            step="hash_verify",
+            action=action,
+            task_name=task_name,
+            level="error",
+            target=target_id,
+            file_path=file_path,
+            reason="invalid_hash_format",
+            expected_len=len(expected_hash),
+            actual_len=len(actual_hash),
+        )
+        raise ValueError(f"Invalid SHA-256 hash for {target_id}")
+
+    if actual_hash != expected_hash:
+        access_step(
+            "hash_verify_failed",
+            step="hash_verify",
+            action=action,
+            task_name=task_name,
+            level="error",
+            target=target_id,
+            file_path=file_path,
+            reason="hash_mismatch",
+            **_hash_log_fields(expected_hash, actual_hash),
+        )
+        raise _hash_mismatch_error(target_id, expected_hash, actual_hash)
+
+    access_step(
+        "hash_verify_success",
+        step="hash_verify",
+        action=action,
+        task_name=task_name,
+        target=target_id,
+        file_path=file_path,
+        sha256=actual_hash[:12],
+    )
+    return actual_hash

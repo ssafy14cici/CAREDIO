@@ -1,7 +1,5 @@
-import hashlib
 import io
 import pickle
-from packages.core.exceptions import HashMismatchError
 from packages.core.integrity import compute_and_verify_on_upload
 import structlog
 from datetime import datetime, timezone
@@ -295,9 +293,8 @@ async def send_record(
                 expected_hash=hash,
                 target_id=f"session_id={session_id}, seq_no={seq_no}",
             )
-        except HashMismatchError:
+        except ValueError:
             signal_file.unlink(missing_ok=True)
-            log.warning("validation_failed", reason="HASH_MISMATCH", session_id=session_id, seq_no=seq_no)
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail="Hash mismatch."

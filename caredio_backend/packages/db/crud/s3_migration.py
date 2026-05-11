@@ -1,6 +1,7 @@
 # S3 이관 서비스
 
 import structlog
+import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 from sqlalchemy import or_
@@ -8,8 +9,8 @@ from sqlalchemy.orm import Session
 
 from packages.core.config import settings
 from packages.core.hash_util import compute_sha256_from_file
+from packages.core.integrity import verify_file_hash_or_raise
 from packages.core.storage import upload_to_s3, delete_local_file
-from packages.core.exceptions import HashMismatchError
 from packages.db.models.recording import Signal, Preprocessing, Batch, RecordSession
 
 log = structlog.get_logger("s3_migration")
@@ -37,12 +38,45 @@ def _is_s3_path(file_path: str | None, prefix: str) -> bool:
     return bool(file_path) and file_path.startswith(prefix)
 
 
-def _is_s3_raw_path(file_path: str | None) -> bool:
-    return _is_s3_path(file_path, settings.S3_PREFIX_RAW)
-
-
 def _is_s3_preprocessed_path(file_path: str | None) -> bool:
     return _is_s3_path(file_path, settings.S3_PREFIX_PREPROCESSED)
+
+
+def _is_missing_preprocessed_marker(path: Path) -> bool:
+    filename = path.name.lower()
+    return filename == "no.txt" or (
+        filename.startswith("no_preprocessed_file") and path.suffix.lower() == ".txt"
+    )
+
+
+def _delete_session_dir(root_dir: str, session_id: int) -> None:
+    root = Path(root_dir).resolve()
+    session_dir = (root / str(session_id)).resolve()
+
+    if session_dir == root or root not in session_dir.parents:
+        log.error(
+            "session_dir_delete_skipped",
+            reason="PATH_OUTSIDE_ROOT",
+            root_dir=str(root),
+            session_dir=str(session_dir),
+        )
+        return
+
+    if not session_dir.exists():
+        log.info("session_dir_delete_skipped", reason="DIR_NOT_EXIST", session_dir=str(session_dir))
+        return
+
+    shutil.rmtree(session_dir)
+    log.info("session_dir_deleted", session_dir=str(session_dir))
+
+
+def _cleanup_session_dirs(session_id: int) -> None:
+    for root_dir in (
+        settings.ECG_SEGMENT_DIR,
+        settings.ECG_PREPROCESS_DIR,
+        settings.ECG_MERGE_DIR,
+    ):
+        _delete_session_dir(root_dir, session_id)
 
 
 def _resolve_existing_path(path_value: str | None) -> Path | None:
@@ -125,15 +159,13 @@ def migrate_file_to_s3(
     if not expected_hash:
         raise ValueError(f"expected_hash is empty for {target_id}")
 
-    actual_hash = compute_sha256_from_file(local_path)
-    if actual_hash.lower() != expected_hash.lower():
-        log.error(
-            "migration_hash_mismatch_before_upload",
-            target=target_id,
-            expected=expected_hash[:12],
-            actual=actual_hash[:12],
-        )
-        raise HashMismatchError(expected_hash, actual_hash, target_id)
+    verify_file_hash_or_raise(
+        file_path=local_path,
+        expected_hash=expected_hash,
+        target_id=target_id,
+        task_name="s3.migration",
+        action="s3.hash_verify",
+    )
 
     log.info(
         "s3_upload_call_start",
@@ -316,45 +348,34 @@ def migrate_session_to_s3(db: Session, session_id: int) -> dict:
     )
 
     for prep in preprocessings:
-        placeholder_path: Path | None = None
-
         try:
             selected_path = _select_preprocessed_local_file(prep, session_id)
             is_placeholder = selected_path is None
 
             if is_placeholder:
-                placeholder_dir = Path(settings.ECG_PREPROCESS_DIR) / str(session_id)
-                placeholder_dir.mkdir(parents=True, exist_ok=True)
-
-                placeholder_path = placeholder_dir / f"no_preprocessed_file_batch_{prep.id}.txt"
-                placeholder_path.write_text(
-                    "\n".join(
-                        [
-                            "preprocessed file doesn't exist",
-                            f"session_id={session_id}",
-                            f"batch_id={prep.id}",
-                            "reason=local_preprocessed_file_not_found",
-                            f"created_at={datetime.now(timezone.utc).isoformat()}",
-                        ]
-                    ),
-                    encoding="utf-8",
-                )
-
-                selected_path = str(placeholder_path)
-                expected_hash = compute_sha256_from_file(selected_path)
-
                 log.warning(
-                    "preprocessed_placeholder_created",
+                    "preprocessed_file_missing_skip_s3_upload",
                     session_id=session_id,
                     preprocessing_id=prep.id,
-                    local_path=selected_path,
-                    hash=expected_hash[:12],
+                    db_file_path=prep.file_path,
                 )
+                continue
 
             else:
                 # 실제 전처리 파일이 있으면 절대 placeholder로 대체하지 않는다.
                 # DB hash가 비어 있거나 과거 계산 방식이 잘못되었을 수 있으므로
                 # 실제 파일 기준 hash를 사용하고 DB도 갱신한다.
+                selected_local_path = Path(selected_path)
+                if _is_missing_preprocessed_marker(selected_local_path):
+                    selected_local_path.unlink(missing_ok=True)
+                    log.warning(
+                        "preprocessed_missing_marker_deleted_skip_s3_upload",
+                        session_id=session_id,
+                        preprocessing_id=prep.id,
+                        local_path=selected_path,
+                    )
+                    continue
+
                 expected_hash = compute_sha256_from_file(selected_path)
 
                 log.info(
@@ -374,18 +395,13 @@ def migrate_session_to_s3(db: Session, session_id: int) -> dict:
                 preprocessing_id=prep.id,
                 local_path=selected_path,
                 s3_key=s3_key,
-                is_placeholder=is_placeholder,
             )
 
             migrate_file_to_s3(
                 local_path=selected_path,
                 s3_key=s3_key,
                 expected_hash=expected_hash,
-                target_id=(
-                    f"preprocessing_id={prep.id}_placeholder"
-                    if is_placeholder
-                    else f"preprocessing_id={prep.id}"
-                ),
+                target_id=f"preprocessing_id={prep.id}",
             )
 
             prep.file_path = s3_key
@@ -397,16 +413,11 @@ def migrate_session_to_s3(db: Session, session_id: int) -> dict:
                 session_id=session_id,
                 preprocessing_id=prep.id,
                 s3_key=s3_key,
-                is_placeholder=is_placeholder,
             )
 
-            placeholder_path = None
             success_count += 1
 
         except Exception as ex:
-            if placeholder_path and placeholder_path.exists():
-                placeholder_path.unlink(missing_ok=True)
-
             db.rollback()
             failed_count += 1
             failed_items.append({"type": "preprocessing", "id": prep.id, "error": str(ex)})
@@ -462,6 +473,16 @@ def migrate_session_to_s3(db: Session, session_id: int) -> dict:
             failed_count += 1
             failed_items.append({"type": "merged", "id": session_id, "error": str(ex)})
             log.error("merged_migration_failed", session_id=session_id, error=str(ex))
+
+    if failed_count == 0:
+        _cleanup_session_dirs(session_id)
+    else:
+        log.warning(
+            "session_dir_cleanup_skipped",
+            session_id=session_id,
+            reason="MIGRATION_HAS_FAILURES",
+            failed_count=failed_count,
+        )
 
     log.info(
         "migration_result_summary",

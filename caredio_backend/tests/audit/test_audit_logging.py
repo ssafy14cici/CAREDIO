@@ -75,7 +75,6 @@ from fastapi.testclient import TestClient
 from fast_api.api.dependencies import get_current_user
 from fast_api.main import app
 from packages.core.auth_user import AuthUser
-from packages.core.exceptions import HashMismatchError
 from packages.core.audit.log_helper import get_today_log_filename
 from packages.db.session import get_db
 
@@ -297,7 +296,7 @@ class TestHashMismatchAudit:
 
         try:
             with patch("packages.core.audit.audit_log.insert_audit_log") as mock_audit:
-                with pytest.raises(HashMismatchError):
+                with pytest.raises(ValueError):
                     migrate_file_to_s3(
                         local_path=local_path,
                         s3_key="ecg/raw/test.csv",
@@ -335,7 +334,7 @@ class TestHashMismatchAudit:
         wf_id = str(uuid.uuid4())
         try:
             with patch("packages.core.audit.audit_log.insert_audit_log") as mock_audit:
-                with pytest.raises(HashMismatchError):
+                with pytest.raises(ValueError):
                     migrate_file_to_s3(
                         local_path=local_path,
                         s3_key="ecg/raw/test.csv",
@@ -1239,7 +1238,7 @@ class TestSignalTraceability:
              patch(f"{_SESSION_MOD}.get_last_signal", return_value=None), \
              patch(f"{_SESSION_MOD}.update_session"), \
              patch(f"{_SESSION_MOD}.compute_and_verify_on_upload",
-                   side_effect=HashMismatchError("expected", "actual", "target")):
+                   side_effect=ValueError("Hash mismatch for target")):
 
             resp = client.post(
                 "/api/v1/session/send",
