@@ -292,8 +292,8 @@ Permissive licenses (MIT, BSD, Apache, PSF, ISC) account for ~95% of installed p
 
 | File | Source | Notes |
 |---|---|---|
-| [`sbom-fastapi-api.cdx.json`](sbom-fastapi-api.cdx.json) | `cyclonedx-py requirements fast_api/requirements_py310.txt` | 58 components. Range constraints are now pinned and the JSON component versions were populated; regenerate from `cyclonedx-py` once the local Python environment is repaired. |
-| [`sbom-fastapi-worker.cdx.json`](sbom-fastapi-worker.cdx.json) | `cyclonedx-py requirements worker/requirements_py310.txt` | 55 components. `boto3` is now pinned and the JSON component version was populated; regenerate from `cyclonedx-py` once the local Python environment is repaired. |
+| [`sbom-fastapi-api.cdx.json`](sbom-fastapi-api.cdx.json) | `cyclonedx-py environment` from `.venv` + `scripts/inject_sbom_hashes.py` | 108 components, each with a SHA-256 hash sourced from PyPI (manylinux/x86_64 wheel preferred, then pure wheel, then sdist). |
+| [`sbom-fastapi-worker.cdx.json`](sbom-fastapi-worker.cdx.json) | `cyclonedx-py environment` from `.venv-worker` + `scripts/inject_sbom_hashes.py` | 108 components, each with a SHA-256 hash sourced from PyPI (same selection rule). |
 | [`pip-audit-api.json`](pip-audit-api.json) | `pip-audit -r fast_api/requirements_py310.txt` | 7 vulnerabilities across 5 packages |
 | [`pip-audit-worker.json`](pip-audit-worker.json) | `pip-audit -r worker/requirements_py310.txt` | 13 vulnerabilities across 6 packages |
 | [`licenses-api.json`](licenses-api.json) | `pip-licenses` in `.venv` | 102 packages enumerated (includes dev deps installed in venv) |
@@ -307,20 +307,20 @@ Permissive licenses (MIT, BSD, Apache, PSF, ISC) account for ~95% of installed p
 ## Outstanding Finalization Steps
 
 Done in this revision:
-- [x] CycloneDX JSON generated for both services and post-processed with pinned versions, application metadata, and package licenses.
+- [x] CycloneDX JSON generated for both services from `cyclonedx-py environment`, then enriched with SHA-256 hashes via `scripts/inject_sbom_hashes.py` (108/108 components in each).
 - [x] `pip-audit` results folded into Known Vulnerabilities.
 - [x] `pip-licenses` results folded into License Compliance Status.
 - [x] `grype` scans run against all five container images; results folded into Container Image Vulnerabilities.
 - [x] Range constraints resolved and pinned in `requirements_py310.txt`.
 - [x] First-party commit SHA recorded.
+- [x] Component hashes added (NTIA minimum element).
 
 Still needed before official submission:
-1. **Repair or recreate the local Python 3.10 virtual environments**, then re-run the reproduction commands so the generated JSON provenance matches the edited requirements files.
-2. **Add component hashes** - `cyclonedx-py requirements` does not fetch them. Either switch to `cyclonedx-py environment` (run inside the locked venv) or generate from a `pip install --report` JSON.
-3. **Triage the multipart CVEs** by checking whether the upload handler sets `UPLOAD_KEEP_FILENAME=True`.
-4. **Address critical container findings** - at minimum: pin a newer `mher/flower` tag (or drop the service from production compose), plan a Keycloak 24 -> 26.x upgrade, and rebuild after Debian publishes the OpenSSL 3.5.6 patch for `python:3.10-slim`.
-5. **Fill in the Security contact** in the Supplier table.
-6. **Sign / attest** the final SBOM artifact if the submission process requires it.
+1. **Re-run hash injection inside a Linux container** (or pass `--platform manylinux2014_x86_64` to a pip-report-based generator) if the submission target requires hashes of the *exact* wheels installed in the Docker image rather than the manylinux/pure-wheel hashes pulled from PyPI here. The current approach matches what gets installed for the vast majority of pure-Python packages but may differ for native-extension packages on edge platforms.
+2. **Triage the multipart CVEs** by checking whether the upload handler sets `UPLOAD_KEEP_FILENAME=True`.
+3. **Address critical container findings** - at minimum: pin a newer `mher/flower` tag (or drop the service from production compose), plan a Keycloak 24 -> 26.x upgrade, and rebuild after Debian publishes the OpenSSL 3.5.6 patch for `python:3.10-slim`.
+4. **Fill in the Security contact** in the Supplier table.
+5. **Sign / attest** the final SBOM artifact if the submission process requires it.
 
 ## Reproduction Commands
 
@@ -331,9 +331,13 @@ The commands used on 2026-05-11. Re-run before each submission so the artifacts 
 .venv/Scripts/python.exe         -m pip install cyclonedx-bom pip-audit pip-licenses
 .venv-worker/Scripts/python.exe  -m pip install pip-audit pip-licenses
 
-# CycloneDX SBOMs (per requirements file)
-.venv/Scripts/python.exe -m cyclonedx_py requirements fast_api/requirements_py310.txt -o docs/sbom-fastapi-api.cdx.json
-.venv/Scripts/python.exe -m cyclonedx_py requirements worker/requirements_py310.txt   -o docs/sbom-fastapi-worker.cdx.json
+# CycloneDX SBOMs (run inside each venv so installed versions are captured)
+.venv/Scripts/python.exe        -m cyclonedx_py environment -o docs/sbom-fastapi-api.cdx.json
+.venv-worker/Scripts/python.exe -m cyclonedx_py environment -o docs/sbom-fastapi-worker.cdx.json
+
+# Inject SHA-256 hashes from PyPI (NTIA minimum-element requirement)
+.venv/Scripts/python.exe scripts/inject_sbom_hashes.py \
+    docs/sbom-fastapi-api.cdx.json docs/sbom-fastapi-worker.cdx.json
 
 # Vulnerability scan (Python deps)
 .venv/Scripts/python.exe -m pip_audit -r fast_api/requirements_py310.txt -f json -o docs/pip-audit-api.json

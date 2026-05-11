@@ -1,541 +1,1495 @@
 {
   "components": [
     {
-      "bom-ref": "requirements-L51",
-      "description": "requirements line 51: Mako==1.3.10",
+      "bom-ref": "CacheControl==0.14.4",
+      "description": "httplib2 caching for requests",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/Mako/"
+          "comment": "from packaging metadata Project-URL: Issues",
+          "type": "issue-tracker",
+          "url": "https://github.com/psf/cachecontrol/issues"
         },
         {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/psf/cachecontrol"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://pypi.org/project/CacheControl/"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "name": "CacheControl",
+      "properties": [
+        {
+          "name": "cdx:python:package:required-extra",
+          "value": "filecache"
+        },
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "cachecontrol-0.14.4-py3-none-any.whl"
+        }
+      ],
+      "purl": "pkg:pypi/cachecontrol@0.14.4",
+      "type": "library",
+      "version": "0.14.4",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b7ac014ff72ee199b5f8af1de29d60239954f223e948196fa3d84adaffc71d2b"
+        }
+      ]
+    },
+    {
+      "bom-ref": "Mako==1.3.10",
+      "description": "A super-fast templating language that borrows the best ideas from the existing templating languages.",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://docs.makotemplates.org"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Issue Tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/sqlalchemy/mako"
+        },
+        {
+          "comment": "from packaging metadata: Home-page",
           "type": "website",
           "url": "https://www.makotemplates.org/"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
         }
       ],
       "name": "Mako",
       "purl": "pkg:pypi/mako@1.3.10",
       "type": "library",
       "version": "1.3.10",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "MIT"
-          }
+          "alg": "SHA-256",
+          "content": "baef24a52fc4fc514a0887ac600f9f1cff3d82c61d4d700a1fa84d597b88db59"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "mako-1.3.10-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L53",
-      "description": "requirements line 53: MarkupSafe==3.0.3",
+      "bom-ref": "MarkupSafe==3.0.3",
+      "description": "Safely add untrusted strings to HTML/XML markup.",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/MarkupSafe/"
+          "comment": "from packaging metadata Project-URL: Chat",
+          "type": "chat",
+          "url": "https://discord.gg/pallets"
         },
         {
-          "type": "website",
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://markupsafe.palletsprojects.com/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
           "url": "https://github.com/pallets/markupsafe/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Donate",
+          "type": "other",
+          "url": "https://palletsprojects.com/donate"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changes",
+          "type": "release-notes",
+          "url": "https://markupsafe.palletsprojects.com/page/changes/"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "BSD-3-Clause"
+          }
         }
       ],
       "name": "MarkupSafe",
       "purl": "pkg:pypi/markupsafe@3.0.3",
       "type": "library",
       "version": "3.0.3",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "BSD-3-Clause"
-          }
+          "alg": "SHA-256",
+          "content": "f42d0984e947b8adf7dd6dde396e720934d12c506ce84eea8476409563607591"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "markupsafe-3.0.3-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L109",
-      "description": "requirements line 109: PyJWT[crypto]==2.12.1",
+      "bom-ref": "PyJWT==2.12.1",
+      "description": "JSON Web Token implementation in Python",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/PyJWT/"
-        },
-        {
+          "comment": "from packaging metadata Project-URL: Homepage",
           "type": "website",
           "url": "https://github.com/jpadilla/pyjwt"
         }
       ],
-      "name": "PyJWT",
-      "properties": [
-        {
-          "name": "cdx:python:package:required-extra",
-          "value": "crypto"
-        }
-      ],
-      "purl": "pkg:pypi/pyjwt@2.12.1",
-      "type": "library",
       "licenses": [
         {
           "license": {
+            "acknowledgement": "declared",
             "id": "MIT"
           }
         }
       ],
-      "version": "2.12.1"
+      "name": "PyJWT",
+      "purl": "pkg:pypi/pyjwt@2.12.1",
+      "type": "library",
+      "version": "2.12.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "28ca37c070cad8ba8cd9790cd940535d40274d22f80ab87f3ac6a713e6e8454c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "pyjwt-2.12.1-py3-none-any.whl"
+        }
+      ]
     },
     {
-      "bom-ref": "requirements-L89",
-      "description": "requirements line 89: SQLAlchemy==2.0.44",
+      "bom-ref": "Pygments==2.20.0",
+      "description": "Pygments is a syntax highlighting package written in Python.",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/SQLAlchemy/"
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://pygments.org/docs"
         },
         {
+          "comment": "from packaging metadata Project-URL: Bug Tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/pygments/pygments/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/pygments/pygments"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://github.com/pygments/pygments/blob/master/CHANGES"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://pygments.org"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "BSD-2-Clause"
+          }
+        }
+      ],
+      "name": "Pygments",
+      "purl": "pkg:pypi/pygments@2.20.0",
+      "type": "library",
+      "version": "2.20.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "81a9e26dd42fd28a23a2d169d86d7ac03b46e2f8b59ed4698fb4785f946d0176"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "pygments-2.20.0-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "SQLAlchemy==2.0.44",
+      "description": "Database Abstraction Library",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://docs.sqlalchemy.org"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Issue Tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/sqlalchemy/sqlalchemy/"
+        },
+        {
+          "comment": "from packaging metadata: Home-page",
           "type": "website",
           "url": "https://www.sqlalchemy.org"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
         }
       ],
       "name": "SQLAlchemy",
       "purl": "pkg:pypi/sqlalchemy@2.0.44",
       "type": "library",
       "version": "2.0.44",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "MIT"
-          }
+          "alg": "SHA-256",
+          "content": "f9480c0740aabd8cb29c329b422fb65358049840b34aba0adf63162371d2a96e"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "sqlalchemy-2.0.44-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L1",
-      "description": "requirements line 1: alembic==1.17.0",
+      "bom-ref": "alembic==1.17.0",
+      "description": "A database migration tool for SQLAlchemy.",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/alembic/"
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://alembic.sqlalchemy.org/en/latest/"
         },
         {
+          "comment": "from packaging metadata Project-URL: Issue Tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/sqlalchemy/alembic/issues/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/sqlalchemy/alembic/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://alembic.sqlalchemy.org/en/latest/changelog.html"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
           "type": "website",
           "url": "https://alembic.sqlalchemy.org"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
         }
       ],
       "name": "alembic",
       "purl": "pkg:pypi/alembic@1.17.0",
       "type": "library",
       "version": "1.17.0",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "MIT"
-          }
+          "alg": "SHA-256",
+          "content": "80523bc437d41b35c5db7e525ad9d908f79de65c27d6a5a5eab6df348a352d99"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "alembic-1.17.0-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L3",
-      "description": "requirements line 3: amqp==5.3.1",
+      "bom-ref": "amqp==5.3.1",
+      "description": "Low-level AMQP client for Python (fork of amqplib).",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/amqp/"
-        },
-        {
+          "comment": "from packaging metadata: Home-page",
           "type": "website",
           "url": "http://github.com/celery/py-amqp"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "name": "License :: OSI Approved :: BSD License"
+          }
         }
       ],
       "name": "amqp",
       "purl": "pkg:pypi/amqp@5.3.1",
       "type": "library",
       "version": "5.3.1",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "BSD-3-Clause"
-          }
+          "alg": "SHA-256",
+          "content": "43b3319e1b4e7d1251833a93d672b4af1e40f3d632d479b98661a95f117880a2"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "amqp-5.3.1-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L5",
-      "description": "requirements line 5: annotated-types==0.7.0",
+      "bom-ref": "annotated-types==0.7.0",
+      "description": "Reusable constraint types to use with typing.Annotated",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/annotated-types/"
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/annotated-types/annotated-types"
         },
         {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://github.com/annotated-types/annotated-types/releases"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
           "type": "website",
           "url": "https://github.com/annotated-types/annotated-types"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
         }
       ],
       "name": "annotated-types",
       "purl": "pkg:pypi/annotated-types@0.7.0",
       "type": "library",
       "version": "0.7.0",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "MIT"
-          }
+          "alg": "SHA-256",
+          "content": "1f02e8b43a8fbbc3f3e0d4f0f4bfc8131bcb4eebe8849b8e5c773f3a1c582a53"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "annotated_types-0.7.0-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L7",
-      "description": "requirements line 7: anyio==4.11.0",
+      "bom-ref": "anyio==4.11.0",
+      "description": "High-level concurrency and networking framework on top of asyncio or Trio",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/anyio/"
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://anyio.readthedocs.io/en/latest/"
         },
         {
-          "type": "website",
+          "comment": "from packaging metadata Project-URL: Issue tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/agronholm/anyio/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source code",
+          "type": "other",
+          "url": "https://github.com/agronholm/anyio"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
           "url": "https://anyio.readthedocs.io/en/stable/versionhistory.html"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
         }
       ],
       "name": "anyio",
       "purl": "pkg:pypi/anyio@4.11.0",
       "type": "library",
       "version": "4.11.0",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "MIT"
-          }
+          "alg": "SHA-256",
+          "content": "0287e96f4d26d4149305414d4e3bc32f0dcd0862365a4bddea19d7a1ec38c4fc"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "anyio-4.11.0-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L9",
-      "description": "requirements line 9: async-timeout==5.0.1",
+      "bom-ref": "arrow==1.4.0",
+      "description": "Better dates & times for Python",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/async-timeout/"
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://arrow.readthedocs.io"
         },
         {
+          "comment": "from packaging metadata Project-URL: Issues",
+          "type": "issue-tracker",
+          "url": "https://github.com/arrow-py/arrow/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/arrow-py/arrow"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "name": "License :: OSI Approved :: Apache Software License"
+          }
+        }
+      ],
+      "name": "arrow",
+      "purl": "pkg:pypi/arrow@1.4.0",
+      "type": "library",
+      "version": "1.4.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "749f0769958ebdc79c173ff0b0670d59051a535fa26e8eba02953dc19eb43205"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "arrow-1.4.0-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "async-timeout==5.0.1",
+      "description": "Timeout context manager for asyncio programs",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Coverage: codecov",
+          "type": "other",
+          "url": "https://codecov.io/github/aio-libs/async-timeout"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: GitHub: repo",
+          "type": "other",
+          "url": "https://github.com/aio-libs/async-timeout"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: CI: GitHub Actions",
+          "type": "other",
+          "url": "https://github.com/aio-libs/async-timeout/actions"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: GitHub: issues",
+          "type": "other",
+          "url": "https://github.com/aio-libs/async-timeout/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Chat: Gitter",
+          "type": "other",
+          "url": "https://gitter.im/aio-libs/Lobby"
+        },
+        {
+          "comment": "from packaging metadata: Home-page",
           "type": "website",
           "url": "https://github.com/aio-libs/async-timeout"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "name": "License :: OSI Approved :: Apache Software License"
+          }
         }
       ],
       "name": "async-timeout",
       "purl": "pkg:pypi/async-timeout@5.0.1",
       "type": "library",
       "version": "5.0.1",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "Apache-2.0"
-          }
+          "alg": "SHA-256",
+          "content": "39e3809566ff85354557ec2398b55e096c8364bacac9405a7a1fa429e77fe76c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "async_timeout-5.0.1-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L11",
-      "description": "requirements line 11: billiard==4.2.2",
+      "bom-ref": "attrs==26.1.0",
+      "description": "Classes Without Boilerplate",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/billiard/"
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://www.attrs.org/"
         },
         {
+          "comment": "from packaging metadata Project-URL: Funding",
+          "type": "other",
+          "url": "https://github.com/sponsors/hynek"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Tidelift",
+          "type": "other",
+          "url": "https://tidelift.com/subscription/pkg/pypi-attrs?utm_source=pypi-attrs&utm_medium=pypi"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://www.attrs.org/en/stable/changelog.html"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: GitHub",
+          "type": "vcs",
+          "url": "https://github.com/python-attrs/attrs"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "attrs",
+      "purl": "pkg:pypi/attrs@26.1.0",
+      "type": "library",
+      "version": "26.1.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "attrs-26.1.0-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "billiard==4.2.2",
+      "description": "Python multiprocessing fork with improvements and bugfixes",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata: Home-page",
           "type": "website",
           "url": "https://github.com/celery/billiard"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "name": "License :: OSI Approved :: BSD License"
+          }
         }
       ],
       "name": "billiard",
       "purl": "pkg:pypi/billiard@4.2.2",
       "type": "library",
       "version": "4.2.2",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "BSD-3-Clause"
-          }
+          "alg": "SHA-256",
+          "content": "4bc05dcf0d1cc6addef470723aac2a6232f3c7ed7475b0b580473a9145829457"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "billiard-4.2.2-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L113",
-      "description": "requirements line 113: boto3==1.43.5",
+      "bom-ref": "boolean.py==5.0",
+      "description": "Define boolean algebras, create and parse boolean expressions and create custom boolean DSL.",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/boto3/"
+          "comment": "from packaging metadata: Home-page",
+          "type": "website",
+          "url": "https://github.com/bastikr/boolean.py"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "BSD-2-Clause"
+          }
+        }
+      ],
+      "name": "boolean.py",
+      "purl": "pkg:pypi/boolean.py@5.0",
+      "type": "library",
+      "version": "5.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ef28a70bd43115208441b53a045d1549e2f0ec6e3d08a9d142cbc41c1938e8d9"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "boolean_py-5.0-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "boto3==1.43.5",
+      "description": "The AWS SDK for Python",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://docs.aws.amazon.com/boto3/latest/"
         },
         {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/boto/boto3"
+        },
+        {
+          "comment": "from packaging metadata: Home-page",
           "type": "website",
           "url": "https://github.com/boto/boto3"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "Apache-2.0"
+          }
         }
       ],
       "name": "boto3",
       "purl": "pkg:pypi/boto3@1.43.5",
       "type": "library",
+      "version": "1.43.5",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "aa8a296c8db55d812767b282cfe4c7977f0b0eeaa709abdaeb368b9c738e901f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "boto3-1.43.5-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "botocore==1.43.5",
+      "description": "Low-level, data-driven core of boto 3.",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata: Home-page",
+          "type": "website",
+          "url": "https://github.com/boto/botocore"
+        }
+      ],
       "licenses": [
         {
           "license": {
+            "acknowledgement": "declared",
             "id": "Apache-2.0"
           }
         }
       ],
-      "version": "1.43.5"
-    },
-    {
-      "bom-ref": "requirements-L13",
-      "description": "requirements line 13: celery==5.5.3",
-      "externalReferences": [
+      "name": "botocore",
+      "properties": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/celery/"
+          "name": "cdx:python:package:required-extra",
+          "value": "crt"
         },
         {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "botocore-1.43.5-py3-none-any.whl"
+        }
+      ],
+      "purl": "pkg:pypi/botocore@1.43.5",
+      "type": "library",
+      "version": "1.43.5",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a1df6e0c6346735936f42e6b99f3b28f1e9397731c0bc2563c617df7965a0dc0"
+        }
+      ]
+    },
+    {
+      "bom-ref": "celery==5.5.3",
+      "description": "Distributed Task Queue.",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://docs.celeryq.dev/en/stable/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/celery/celery/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Code",
+          "type": "other",
+          "url": "https://github.com/celery/celery"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Funding",
+          "type": "other",
+          "url": "https://opencollective.com/celery"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://docs.celeryq.dev/en/stable/changelog.html"
+        },
+        {
+          "comment": "from packaging metadata: Home-page",
           "type": "website",
           "url": "https://docs.celeryq.dev/"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "BSD-3-Clause"
+          }
+        },
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "name": "License :: OSI Approved :: BSD License"
+          }
         }
       ],
       "name": "celery",
       "purl": "pkg:pypi/celery@5.5.3",
       "type": "library",
       "version": "5.5.3",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "BSD-3-Clause"
-          }
+          "alg": "SHA-256",
+          "content": "0b5761a07057acee94694464ca482416b959568904c9dfa41ce8413a7d65d525"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "celery-5.5.3-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L15",
-      "description": "requirements line 15: certifi==2026.4.22",
+      "bom-ref": "certifi==2026.4.22",
+      "description": "Python package for providing Mozilla's CA Bundle.",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/certifi/"
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/certifi/python-certifi"
         },
         {
+          "comment": "from packaging metadata: Home-page",
           "type": "website",
           "url": "https://github.com/certifi/python-certifi"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MPL-2.0"
+          }
+        },
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "name": "License :: OSI Approved :: Mozilla Public License 2.0 (MPL 2.0)"
+          }
         }
       ],
       "name": "certifi",
       "purl": "pkg:pypi/certifi@2026.4.22",
       "type": "library",
       "version": "2026.4.22",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "MPL-2.0"
-          }
+          "alg": "SHA-256",
+          "content": "3cb2210c8f88ba2318d29b0388d1023c8492ff72ecdde4ebdaddbb13a31b1c4a"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "certifi-2026.4.22-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L17",
-      "description": "requirements line 17: cffi==2.0.0",
+      "bom-ref": "cffi==2.0.0",
+      "description": "Foreign Function Interface for Python calling C code.",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/cffi/"
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://cffi.readthedocs.io/"
         },
         {
-          "type": "website",
+          "comment": "from packaging metadata Project-URL: Issue Tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/python-cffi/cffi/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source Code",
+          "type": "other",
+          "url": "https://github.com/python-cffi/cffi"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Downloads",
+          "type": "other",
+          "url": "https://github.com/python-cffi/cffi/releases"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Contact",
+          "type": "other",
+          "url": "https://groups.google.com/forum/#!forum/python-cffi"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
           "url": "https://cffi.readthedocs.io/en/latest/whatsnew.html"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
         }
       ],
       "name": "cffi",
       "purl": "pkg:pypi/cffi@2.0.0",
       "type": "library",
       "version": "2.0.0",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "MIT"
-          }
+          "alg": "SHA-256",
+          "content": "fc7de24befaeae77ba923797c7c87834c73648a05a4bde34b3b7e5588973a453"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "cffi-2.0.0-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L19",
-      "description": "requirements line 19: click==8.3.0",
+      "bom-ref": "chardet==5.2.0",
+      "description": "Universal encoding detector for Python 3",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/click/"
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://chardet.readthedocs.io/"
         },
         {
+          "comment": "from packaging metadata Project-URL: Issue Tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/chardet/chardet/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: GitHub Project",
+          "type": "other",
+          "url": "https://github.com/chardet/chardet"
+        },
+        {
+          "comment": "from packaging metadata: Home-page",
           "type": "website",
+          "url": "https://github.com/chardet/chardet"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "name": "License :: OSI Approved :: GNU Lesser General Public License v2 or later (LGPLv2+)"
+          }
+        }
+      ],
+      "name": "chardet",
+      "purl": "pkg:pypi/chardet@5.2.0",
+      "type": "library",
+      "version": "5.2.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e1cf59446890a00105fe7b7912492ea04b6e6f06d4b742b2c788469e34c82970"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "chardet-5.2.0-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "charset-normalizer==3.4.7",
+      "description": "The Real First Universal Charset Detector. Open, modern and actively maintained alternative to Chardet.",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://charset-normalizer.readthedocs.io/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Issue tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/jawah/charset_normalizer/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Code",
+          "type": "other",
+          "url": "https://github.com/jawah/charset_normalizer"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://github.com/jawah/charset_normalizer/blob/master/CHANGELOG.md"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "charset-normalizer",
+      "purl": "pkg:pypi/charset-normalizer@3.4.7",
+      "type": "library",
+      "version": "3.4.7",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "cf29836da5119f3c8a8a70667b0ef5fdca3bb12f80fd06487cfa575b3909b393"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "charset_normalizer-3.4.7-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "click==8.3.0",
+      "description": "Composable command line interface toolkit",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Chat",
+          "type": "chat",
+          "url": "https://discord.gg/pallets"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://click.palletsprojects.com/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
           "url": "https://github.com/pallets/click/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Donate",
+          "type": "other",
+          "url": "https://palletsprojects.com/donate"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changes",
+          "type": "release-notes",
+          "url": "https://click.palletsprojects.com/page/changes/"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "BSD-3-Clause"
+          }
         }
       ],
       "name": "click",
       "purl": "pkg:pypi/click@8.3.0",
       "type": "library",
       "version": "8.3.0",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "BSD-3-Clause"
-          }
+          "alg": "SHA-256",
+          "content": "9b9f285302c6e3064f4330c05f05b81945b2a39544279343e6e7c5f27a9baddc"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "click-8.3.0-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L21",
-      "description": "requirements line 21: click-didyoumean==0.3.1",
+      "bom-ref": "click-didyoumean==0.3.1",
+      "description": "Enables git-like *did-you-mean* feature in click",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/click-didyoumean/"
+          "comment": "from packaging metadata Project-URL: Repository",
+          "type": "vcs",
+          "url": "https://github.com/click-contrib/click-didyoumean"
         },
         {
+          "comment": "from packaging metadata: Home-page",
           "type": "website",
           "url": "https://github.com/click-contrib/click-didyoumean"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
         }
       ],
       "name": "click-didyoumean",
       "purl": "pkg:pypi/click-didyoumean@0.3.1",
       "type": "library",
       "version": "0.3.1",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "MIT"
-          }
+          "alg": "SHA-256",
+          "content": "5c4bb6007cfea5f2fd6583a2fb6701a22a41eb98957e63d0fac41c10e7c3117c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "click_didyoumean-0.3.1-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L23",
-      "description": "requirements line 23: click-plugins==1.1.1.2",
+      "bom-ref": "click-plugins==1.1.1.2",
+      "description": "An extension module for click to enable registering CLI commands via setuptools entry-points.",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/click-plugins/"
-        },
-        {
+          "comment": "from packaging metadata: Home-page",
           "type": "website",
           "url": "https://github.com/click-contrib/click-plugins"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "name": "License :: OSI Approved :: BSD License"
+          }
         }
       ],
       "name": "click-plugins",
       "purl": "pkg:pypi/click-plugins@1.1.1.2",
       "type": "library",
       "version": "1.1.1.2",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "BSD-3-Clause"
-          }
+          "alg": "SHA-256",
+          "content": "008d65743833ffc1f5417bf0e78e8d2c23aab04d9745ba817bd3e71b0feb6aa6"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "click_plugins-1.1.1.2-py2.py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L25",
-      "description": "requirements line 25: click-repl==0.3.0",
+      "bom-ref": "click-repl==0.3.0",
+      "description": "REPL plugin for Click",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/click-repl/"
-        },
-        {
+          "comment": "from packaging metadata: Home-page",
           "type": "website",
           "url": "https://github.com/untitaker/click-repl"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
         }
       ],
       "name": "click-repl",
       "purl": "pkg:pypi/click-repl@0.3.0",
       "type": "library",
       "version": "0.3.0",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "MIT"
-          }
+          "alg": "SHA-256",
+          "content": "fb7e06deb8da8de86180a33a9da97ac316751c094c6899382da7feeeeb51b812"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "click_repl-0.3.0-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L27",
-      "description": "requirements line 27: colorama==0.4.6",
+      "bom-ref": "colorama==0.4.6",
+      "description": "Cross-platform colored terminal text.",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/colorama/"
-        },
-        {
+          "comment": "from packaging metadata Project-URL: Homepage",
           "type": "website",
           "url": "https://github.com/tartley/colorama"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "name": "License :: OSI Approved :: BSD License"
+          }
         }
       ],
       "name": "colorama",
       "purl": "pkg:pypi/colorama@0.4.6",
       "type": "library",
       "version": "0.4.6",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "BSD-3-Clause"
-          }
+          "alg": "SHA-256",
+          "content": "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "colorama-0.4.6-py2.py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L29",
-      "description": "requirements line 29: cryptography==47.0.0",
+      "bom-ref": "cryptography==47.0.0",
+      "description": "cryptography is a package which provides cryptographic recipes and primitives to Python developers.",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/cryptography/"
+          "comment": "from packaging metadata Project-URL: documentation",
+          "type": "documentation",
+          "url": "https://cryptography.io/"
         },
         {
+          "comment": "from packaging metadata Project-URL: issues",
+          "type": "issue-tracker",
+          "url": "https://github.com/pyca/cryptography/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: source",
+          "type": "other",
+          "url": "https://github.com/pyca/cryptography/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: changelog",
+          "type": "release-notes",
+          "url": "https://cryptography.io/en/latest/changelog/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: homepage",
           "type": "website",
           "url": "https://github.com/pyca/cryptography"
+        }
+      ],
+      "licenses": [
+        {
+          "acknowledgement": "declared",
+          "expression": "Apache-2.0 OR BSD-3-Clause"
         }
       ],
       "name": "cryptography",
       "purl": "pkg:pypi/cryptography@47.0.0",
       "type": "library",
       "version": "47.0.0",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "name": "Apache-2.0 OR BSD-3-Clause"
-          }
+          "alg": "SHA-256",
+          "content": "f5c15764f261394b22aef6b00252f5195f46f2ca300bec57149474e2538b31f8"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "cryptography-47.0.0-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L31",
-      "description": "requirements line 31: dotenv==0.9.9",
+      "bom-ref": "cyclonedx-bom==7.3.0",
+      "description": "CycloneDX Software Bill of Materials (SBOM) generator for Python projects and environments",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/dotenv/"
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://cyclonedx-bom-tool.readthedocs.io/"
         },
         {
+          "comment": "from packaging metadata Project-URL: Bug Tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/CycloneDX/cyclonedx-python/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Funding",
+          "type": "other",
+          "url": "https://owasp.org/donate/?reponame=www-project-cyclonedx&title=OWASP+CycloneDX"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://github.com/CycloneDX/cyclonedx-python/releases"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Repository",
+          "type": "vcs",
+          "url": "https://github.com/CycloneDX/cyclonedx-python/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/CycloneDX/cyclonedx-python/#readme"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "Apache-2.0"
+          }
+        },
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "name": "License :: OSI Approved :: Apache Software License"
+          }
+        }
+      ],
+      "name": "cyclonedx-bom",
+      "purl": "pkg:pypi/cyclonedx-bom@7.3.0",
+      "type": "library",
+      "version": "7.3.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "73d7d76b3a28ebadc50eabf424cbcf128785a74b8a59ce7893da2e29cfaab585"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "cyclonedx_bom-7.3.0-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "cyclonedx-python-lib==11.7.0",
+      "description": "Python library for CycloneDX",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://cyclonedx-python-library.readthedocs.io/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Bug Tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/CycloneDX/cyclonedx-python-lib/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Funding",
+          "type": "other",
+          "url": "https://owasp.org/donate/?reponame=www-project-cyclonedx&title=OWASP+CycloneDX"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://github.com/CycloneDX/cyclonedx-python-lib/releases"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Repository",
+          "type": "vcs",
+          "url": "https://github.com/CycloneDX/cyclonedx-python-lib"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/CycloneDX/cyclonedx-python-lib/#readme"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "Apache-2.0"
+          }
+        },
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "name": "License :: OSI Approved :: Apache Software License"
+          }
+        }
+      ],
+      "name": "cyclonedx-python-lib",
+      "properties": [
+        {
+          "name": "cdx:python:package:required-extra",
+          "value": "validation"
+        },
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "cyclonedx_python_lib-11.7.0-py3-none-any.whl"
+        }
+      ],
+      "purl": "pkg:pypi/cyclonedx-python-lib@11.7.0",
+      "type": "library",
+      "version": "11.7.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "02fa4f15ddbba21ac9093039f8137c0d1813af7fe88b760c5dcd3311a8da2178"
+        }
+      ]
+    },
+    {
+      "bom-ref": "defusedxml==0.7.1",
+      "description": "XML bomb protection for Python stdlib modules",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata: Download-URL",
+          "type": "distribution",
+          "url": "https://pypi.python.org/pypi/defusedxml"
+        },
+        {
+          "comment": "from packaging metadata: Home-page",
+          "type": "website",
+          "url": "https://github.com/tiran/defusedxml"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "Python-2.0"
+          }
+        }
+      ],
+      "name": "defusedxml",
+      "purl": "pkg:pypi/defusedxml@0.7.1",
+      "type": "library",
+      "version": "0.7.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "defusedxml-0.7.1-py2.py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "dotenv==0.9.9",
+      "description": "Deprecated package",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata: Home-page",
           "type": "website",
           "url": "https://github.com/pedroburon/dotenv"
         }
@@ -544,1147 +1498,4271 @@
       "purl": "pkg:pypi/dotenv@0.9.9",
       "type": "library",
       "version": "0.9.9",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "name": "NOASSERTION"
-          }
+          "alg": "SHA-256",
+          "content": "29cf74a087b31dafdb5a446b6d7e11cbce8ed2741540e2339c69fbef92c94ce9"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "dotenv-0.9.9-py2.py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L33",
-      "description": "requirements line 33: ecdsa==0.19.2",
+      "bom-ref": "ecdsa==0.19.2",
+      "description": "ECDSA cryptographic signature library (pure python)",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/ecdsa/"
-        },
-        {
+          "comment": "from packaging metadata: Home-page",
           "type": "website",
           "url": "http://github.com/tlsfuzzer/python-ecdsa"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
         }
       ],
       "name": "ecdsa",
       "purl": "pkg:pypi/ecdsa@0.19.2",
       "type": "library",
       "version": "0.19.2",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "MIT"
-          }
+          "alg": "SHA-256",
+          "content": "840f5dc5e375c68f36c1a7a5b9caad28f95daa65185c9253c0c08dd952bb7399"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "ecdsa-0.19.2-py2.py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L35",
-      "description": "requirements line 35: exceptiongroup==1.3.1",
+      "bom-ref": "exceptiongroup==1.3.1",
+      "description": "Backport of PEP 654 (exception groups)",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/exceptiongroup/"
+          "comment": "from packaging metadata Project-URL: Issue Tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/agronholm/exceptiongroup/issues"
         },
         {
-          "type": "website",
+          "comment": "from packaging metadata Project-URL: Source code",
+          "type": "other",
+          "url": "https://github.com/agronholm/exceptiongroup"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
           "url": "https://github.com/agronholm/exceptiongroup/blob/main/CHANGES.rst"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
         }
       ],
       "name": "exceptiongroup",
       "purl": "pkg:pypi/exceptiongroup@1.3.1",
       "type": "library",
       "version": "1.3.1",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "MIT"
-          }
+          "alg": "SHA-256",
+          "content": "a7a39a3bd276781e98394987d3a5701d0c4edffb633bb7a5144577f82c773598"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "exceptiongroup-1.3.1-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L37",
-      "description": "requirements line 37: fastapi==0.119.0",
+      "bom-ref": "fastapi==0.119.0",
+      "description": "FastAPI framework, high performance, easy to learn, fast to code, ready for production",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/fastapi/"
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://fastapi.tiangolo.com/"
         },
         {
+          "comment": "from packaging metadata Project-URL: Issues",
+          "type": "issue-tracker",
+          "url": "https://github.com/fastapi/fastapi/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://fastapi.tiangolo.com/release-notes/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Repository",
+          "type": "vcs",
+          "url": "https://github.com/fastapi/fastapi"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
           "type": "website",
           "url": "https://github.com/fastapi/fastapi"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
         }
       ],
       "name": "fastapi",
       "purl": "pkg:pypi/fastapi@0.119.0",
       "type": "library",
       "version": "0.119.0",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "MIT"
-          }
+          "alg": "SHA-256",
+          "content": "90a2e49ed19515320abb864df570dd766be0662c5d577688f1600170f7f73cf2"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "fastapi-0.119.0-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L39",
-      "description": "requirements line 39: greenlet==3.2.4",
+      "bom-ref": "filelock==3.29.0",
+      "description": "A platform independent file lock.",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/greenlet/"
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://py-filelock.readthedocs.io"
         },
         {
+          "comment": "from packaging metadata Project-URL: Tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/tox-dev/py-filelock/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/tox-dev/py-filelock"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/tox-dev/py-filelock"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "filelock",
+      "purl": "pkg:pypi/filelock@3.29.0",
+      "type": "library",
+      "version": "3.29.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "96f5f6344709aa1572bbf631c640e4ebeeb519e08da902c39a001882f30ac258"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "filelock-3.29.0-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "fqdn==1.5.1",
+      "description": "Validates fully-qualified domain names against RFC 1123, so that they are acceptable to modern bowsers",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata: Home-page",
+          "type": "website",
+          "url": "https://github.com/ypcrts/fqdn"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "name": "License :: OSI Approved :: Mozilla Public License 2.0 (MPL 2.0)"
+          }
+        }
+      ],
+      "name": "fqdn",
+      "purl": "pkg:pypi/fqdn@1.5.1",
+      "type": "library",
+      "version": "1.5.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3a179af3761e4df6eb2e026ff9e1a3033d3587bf980a0b1b2e1e5d08d7358014"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "fqdn-1.5.1-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "greenlet==3.2.4",
+      "description": "Lightweight in-process concurrent programming",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://greenlet.readthedocs.io/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Bug Tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/python-greenlet/greenlet/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source Code",
+          "type": "other",
+          "url": "https://github.com/python-greenlet/greenlet/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changes",
+          "type": "release-notes",
+          "url": "https://greenlet.readthedocs.io/en/latest/changes.html"
+        },
+        {
+          "comment": "from packaging metadata: Home-page",
           "type": "website",
           "url": "https://greenlet.readthedocs.io/"
+        }
+      ],
+      "licenses": [
+        {
+          "acknowledgement": "declared",
+          "expression": "MIT AND Python-2.0"
         }
       ],
       "name": "greenlet",
       "purl": "pkg:pypi/greenlet@3.2.4",
       "type": "library",
       "version": "3.2.4",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "name": "MIT AND Python-2.0"
-          }
+          "alg": "SHA-256",
+          "content": "58b97143c9cc7b86fc458f215bd0932f1757ce649e05b640fea2e79b54cedb31"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "greenlet-3.2.4-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L41",
-      "description": "requirements line 41: h11==0.16.0",
+      "bom-ref": "h11==0.16.0",
+      "description": "A pure-Python, bring-your-own-I/O implementation of HTTP/1.1",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/h11/"
-        },
-        {
+          "comment": "from packaging metadata: Home-page",
           "type": "website",
           "url": "https://github.com/python-hyper/h11"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
         }
       ],
       "name": "h11",
       "purl": "pkg:pypi/h11@0.16.0",
       "type": "library",
       "version": "0.16.0",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "MIT"
-          }
+          "alg": "SHA-256",
+          "content": "63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "h11-0.16.0-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L43",
-      "description": "requirements line 43: httpcore==1.0.9",
+      "bom-ref": "httpcore==1.0.9",
+      "description": "A minimal low-level HTTP client.",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/httpcore/"
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://www.encode.io/httpcore"
         },
         {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/encode/httpcore"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
           "type": "website",
           "url": "https://www.encode.io/httpcore/"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "BSD-3-Clause"
+          }
         }
       ],
       "name": "httpcore",
       "purl": "pkg:pypi/httpcore@1.0.9",
       "type": "library",
       "version": "1.0.9",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "BSD-3-Clause"
-          }
+          "alg": "SHA-256",
+          "content": "2d400746a40668fc9dec9810239072b40b4484b640a8c38fd654a024c7a1bf55"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "httpcore-1.0.9-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L45",
-      "description": "requirements line 45: httpx==0.28.1",
+      "bom-ref": "httpx==0.28.1",
+      "description": "The next generation HTTP client.",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/httpx/"
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://www.python-httpx.org"
         },
         {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/encode/httpx"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://github.com/encode/httpx/blob/master/CHANGELOG.md"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
           "type": "website",
           "url": "https://github.com/encode/httpx"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "BSD-3-Clause"
+          }
+        },
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "name": "License :: OSI Approved :: BSD License"
+          }
         }
       ],
       "name": "httpx",
       "purl": "pkg:pypi/httpx@0.28.1",
       "type": "library",
       "version": "0.28.1",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "BSD-3-Clause"
-          }
+          "alg": "SHA-256",
+          "content": "d909fcccc110f8c7faf814ca82a9a4d816bc5a6dbfea25d6591d6985b8ba59ad"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "httpx-0.28.1-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L47",
-      "description": "requirements line 47: idna==3.11",
+      "bom-ref": "idna==3.11",
+      "description": "Internationalized Domain Names in Applications (IDNA)",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/idna/"
+          "comment": "from packaging metadata Project-URL: Issue tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/kjd/idna/issues"
         },
         {
-          "type": "website",
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
           "url": "https://github.com/kjd/idna"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://github.com/kjd/idna/blob/master/HISTORY.rst"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "BSD-3-Clause"
+          }
         }
       ],
       "name": "idna",
       "purl": "pkg:pypi/idna@3.11",
       "type": "library",
       "version": "3.11",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "BSD-3-Clause"
-          }
+          "alg": "SHA-256",
+          "content": "771a87f49d9defaf64091e6e6fe9c18d4833f140bd19464795bc32d966ca37ea"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "idna-3.11-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L49",
-      "description": "requirements line 49: kombu==5.5.4",
+      "bom-ref": "iniconfig==2.3.0",
+      "description": "brain-dead simple config-ini parsing",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/kombu/"
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/pytest-dev/iniconfig"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "iniconfig",
+      "purl": "pkg:pypi/iniconfig@2.3.0",
+      "type": "library",
+      "version": "2.3.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f631c04d2c48c52b84d0d0549c99ff3859c98df65b3101406327ecc7d53fbf12"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "iniconfig-2.3.0-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "isoduration==20.11.0",
+      "description": "Operations with ISO 8601 durations",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Bug Reports",
+          "type": "issue-tracker",
+          "url": "https://github.com/bolsote/isoduration/issues"
         },
         {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://github.com/bolsote/isoduration/blob/master/CHANGELOG"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Repository",
+          "type": "vcs",
+          "url": "https://github.com/bolsote/isoduration"
+        },
+        {
+          "comment": "from packaging metadata: Home-page",
+          "type": "website",
+          "url": "https://github.com/bolsote/isoduration"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "ISC"
+          }
+        }
+      ],
+      "name": "isoduration",
+      "purl": "pkg:pypi/isoduration@20.11.0",
+      "type": "library",
+      "version": "20.11.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b2904c2a4228c3d44f409c8ae8e2370eb21a26f7ac2ec5446df141dde3452042"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "isoduration-20.11.0-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "jmespath==1.1.0",
+      "description": "JSON Matching Expressions",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata: Home-page",
+          "type": "website",
+          "url": "https://github.com/jmespath/jmespath.py"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "jmespath",
+      "purl": "pkg:pypi/jmespath@1.1.0",
+      "type": "library",
+      "version": "1.1.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a5663118de4908c91729bea0acadca56526eb2698e83de10cd116ae0f4e97c64"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "jmespath-1.1.0-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "jsonpointer==3.1.1",
+      "description": "Identify specific nodes in a JSON document (RFC 6901) ",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata: Home-page",
+          "type": "website",
+          "url": "https://github.com/stefankoegl/python-json-pointer"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "name": "License :: OSI Approved :: BSD License"
+          }
+        }
+      ],
+      "name": "jsonpointer",
+      "purl": "pkg:pypi/jsonpointer@3.1.1",
+      "type": "library",
+      "version": "3.1.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8ff8b95779d071ba472cf5bc913028df06031797532f08a7d5b602d8b2a488ca"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "jsonpointer-3.1.1-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "jsonschema==4.26.0",
+      "description": "An implementation of JSON Schema validation for Python",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://python-jsonschema.readthedocs.io/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Issues",
+          "type": "issue-tracker",
+          "url": "https://github.com/python-jsonschema/jsonschema/issues/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/python-jsonschema/jsonschema"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Funding",
+          "type": "other",
+          "url": "https://github.com/sponsors/Julian"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Tidelift",
+          "type": "other",
+          "url": "https://tidelift.com/subscription/pkg/pypi-jsonschema?utm_source=pypi-jsonschema&utm_medium=referral&utm_campaign=pypi-link"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://github.com/python-jsonschema/jsonschema/blob/main/CHANGELOG.rst"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/python-jsonschema/jsonschema"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "jsonschema",
+      "properties": [
+        {
+          "name": "cdx:python:package:required-extra",
+          "value": "format-nongpl"
+        },
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "jsonschema-4.26.0-py3-none-any.whl"
+        }
+      ],
+      "purl": "pkg:pypi/jsonschema@4.26.0",
+      "type": "library",
+      "version": "4.26.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce"
+        }
+      ]
+    },
+    {
+      "bom-ref": "jsonschema-specifications==2025.9.1",
+      "description": "The JSON Schema meta-schemas and vocabularies, exposed as a Registry",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://jsonschema-specifications.readthedocs.io/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Issues",
+          "type": "issue-tracker",
+          "url": "https://github.com/python-jsonschema/jsonschema-specifications/issues/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/python-jsonschema/jsonschema-specifications"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Funding",
+          "type": "other",
+          "url": "https://github.com/sponsors/Julian"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Tidelift",
+          "type": "other",
+          "url": "https://tidelift.com/subscription/pkg/pypi-jsonschema-specifications?utm_source=pypi-jsonschema-specifications&utm_medium=referral&utm_campaign=pypi-link"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/python-jsonschema/jsonschema-specifications"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "jsonschema-specifications",
+      "purl": "pkg:pypi/jsonschema-specifications@2025.9.1",
+      "type": "library",
+      "version": "2025.9.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "98802fee3a11ee76ecaca44429fda8a41bff98b00a0f2838151b113f210cc6fe"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "jsonschema_specifications-2025.9.1-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "kombu==5.5.4",
+      "description": "Messaging library for Python.",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/celery/kombu"
+        },
+        {
+          "comment": "from packaging metadata: Home-page",
           "type": "website",
           "url": "https://kombu.readthedocs.io"
         }
       ],
-      "name": "kombu",
-      "purl": "pkg:pypi/kombu@5.5.4",
-      "type": "library",
-      "version": "5.5.4",
       "licenses": [
         {
           "license": {
+            "acknowledgement": "declared",
             "id": "BSD-3-Clause"
           }
+        },
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "name": "License :: OSI Approved :: BSD License"
+          }
+        }
+      ],
+      "name": "kombu",
+      "properties": [
+        {
+          "name": "cdx:python:package:required-extra",
+          "value": "mongodb"
+        },
+        {
+          "name": "cdx:python:package:required-extra",
+          "value": "msgpack"
+        },
+        {
+          "name": "cdx:python:package:required-extra",
+          "value": "redis"
+        },
+        {
+          "name": "cdx:python:package:required-extra",
+          "value": "sqlalchemy"
+        },
+        {
+          "name": "cdx:python:package:required-extra",
+          "value": "sqs"
+        },
+        {
+          "name": "cdx:python:package:required-extra",
+          "value": "yaml"
+        },
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "kombu-5.5.4-py3-none-any.whl"
+        }
+      ],
+      "purl": "pkg:pypi/kombu@5.5.4",
+      "type": "library",
+      "version": "5.5.4",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a12ed0557c238897d8e518f1d1fdf84bd1516c5e305af2dacd85c2015115feb8"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L111",
-      "description": "requirements line 111: numpy==2.2.6",
+      "bom-ref": "lark==1.3.1",
+      "description": "a modern parsing library",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
+          "comment": "from packaging metadata Project-URL: Download",
           "type": "distribution",
-          "url": "https://pypi.org/simple/numpy/"
+          "url": "https://github.com/lark-parser/lark/tarball/master"
         },
         {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/lark-parser/lark"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "lark",
+      "purl": "pkg:pypi/lark@1.3.1",
+      "type": "library",
+      "version": "1.3.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c629b661023a014c37da873b4ff58a817398d12635d3bbb2c5a03be7fe5d1e12"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "lark-1.3.1-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "license-expression==30.4.4",
+      "description": "license-expression is a comprehensive utility library to parse, compare, simplify and normalize license expressions (such as SPDX license expressions) using boolean logic.",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata: Home-page",
+          "type": "website",
+          "url": "https://github.com/aboutcode-org/license-expression"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "name": "license-expression",
+      "purl": "pkg:pypi/license-expression@30.4.4",
+      "type": "library",
+      "version": "30.4.4",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "421788fdcadb41f049d2dc934ce666626265aeccefddd25e162a26f23bcbf8a4"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "license_expression-30.4.4-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "lxml==6.1.0",
+      "description": "Powerful and Pythonic XML processing library combining libxml2/libxslt with the ElementTree API.",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Bug Tracker",
+          "type": "issue-tracker",
+          "url": "https://bugs.launchpad.net/lxml"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/lxml/lxml"
+        },
+        {
+          "comment": "from packaging metadata: Home-page",
+          "type": "website",
+          "url": "https://lxml.de/"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "name": "lxml",
+      "purl": "pkg:pypi/lxml@6.1.0",
+      "type": "library",
+      "version": "6.1.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "20cf4d0651987c906a2f5cba4e3a8d6ba4bfdf973cfe2a96c0d6053888ea2ecd"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "lxml-6.1.0-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "markdown-it-py==4.2.0",
+      "description": "Python port of markdown-it. Markdown parsing, done right!",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://markdown-it-py.readthedocs.io"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/executablebooks/markdown-it-py"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "markdown-it-py",
+      "purl": "pkg:pypi/markdown-it-py@4.2.0",
+      "type": "library",
+      "version": "4.2.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9f7ebbcd14fe59494226453aed97c1070d83f8d24b6fc3a3bcf9a38092641c4a"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "markdown_it_py-4.2.0-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "mdurl==0.1.2",
+      "description": "Markdown URL utilities",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/executablebooks/mdurl"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "mdurl",
+      "purl": "pkg:pypi/mdurl@0.1.2",
+      "type": "library",
+      "version": "0.1.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "mdurl-0.1.2-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "msgpack==1.1.2",
+      "description": "MessagePack serializer",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://msgpack-python.readthedocs.io/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/msgpack/msgpack-python/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://github.com/msgpack/msgpack-python/blob/main/ChangeLog.rst"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Repository",
+          "type": "vcs",
+          "url": "https://github.com/msgpack/msgpack-python/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://msgpack.org/"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "name": "msgpack",
+      "purl": "pkg:pypi/msgpack@1.1.2",
+      "type": "library",
+      "version": "1.1.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "365c0bbe981a27d8932da71af63ef86acc59ed5c01ad929e09a0b88c6294e28a"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "msgpack-1.1.2-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "numpy==2.2.6",
+      "description": "Fundamental package for array computing in Python",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: download",
+          "type": "distribution",
+          "url": "https://pypi.org/project/numpy/#files"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: documentation",
+          "type": "documentation",
+          "url": "https://numpy.org/doc/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/numpy/numpy/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: source",
+          "type": "other",
+          "url": "https://github.com/numpy/numpy"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: release notes",
+          "type": "other",
+          "url": "https://numpy.org/doc/stable/release"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: homepage",
           "type": "website",
           "url": "https://numpy.org"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "name": "License :: OSI Approved :: BSD License"
+          }
         }
       ],
       "name": "numpy",
       "purl": "pkg:pypi/numpy@2.2.6",
       "type": "library",
       "version": "2.2.6",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "BSD-3-Clause"
-          }
+          "alg": "SHA-256",
+          "content": "fc7b73d02efb0e18c000e9ad8b83480dfcd5dfd11065997ed4c6747470ae8915"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "numpy-2.2.6-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L55",
-      "description": "requirements line 55: packaging==25.0",
+      "bom-ref": "packageurl-python==0.17.6",
+      "description": "A purl aka. Package URL parser and builder",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/packaging/"
+          "comment": "from packaging metadata: Home-page",
+          "type": "website",
+          "url": "https://github.com/package-url/packageurl-python"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "packageurl-python",
+      "purl": "pkg:pypi/packageurl-python@0.17.6",
+      "type": "library",
+      "version": "0.17.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "31a85c2717bc41dd818f3c62908685ff9eebcb68588213745b14a6ee9e7df7c9"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "packageurl_python-0.17.6-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "packaging==25.0",
+      "description": "Core utilities for Python packages",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://packaging.pypa.io/"
         },
         {
-          "type": "website",
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
           "url": "https://github.com/pypa/packaging"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "name": "License :: OSI Approved :: Apache Software License"
+          }
+        },
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "name": "License :: OSI Approved :: BSD License"
+          }
         }
       ],
       "name": "packaging",
       "purl": "pkg:pypi/packaging@25.0",
       "type": "library",
       "version": "25.0",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "name": "Apache Software License; BSD License"
-          }
+          "alg": "SHA-256",
+          "content": "29572ef2b1f17581046b3a2227d5c611fb25ec70ca1ba8554b24b0e69331a484"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "packaging-25.0-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L57",
-      "description": "requirements line 57: prompt_toolkit==3.0.52",
+      "bom-ref": "pip==26.1.1",
+      "description": "The PyPA recommended tool for installing Python packages.",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/prompt_toolkit/"
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://pip.pypa.io"
         },
         {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/pypa/pip"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://pip.pypa.io/en/stable/news/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://pip.pypa.io/"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "pip",
+      "purl": "pkg:pypi/pip@26.1.1",
+      "type": "library",
+      "version": "26.1.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "99cb1c2899893b075ff56e4ed0af55669a955b49ad7fb8d8603ecdaf4ed653fb"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "pip-26.1.1-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pip-api==0.0.34",
+      "description": "An unofficial, importable pip API",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata: Home-page",
+          "type": "website",
+          "url": "http://github.com/di/pip-api"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "name": "License :: OSI Approved :: Apache Software License"
+          }
+        }
+      ],
+      "name": "pip-api",
+      "purl": "pkg:pypi/pip-api@0.0.34",
+      "type": "library",
+      "version": "0.0.34",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8b2d7d7c37f2447373aa2cf8b1f60a2f2b27a84e1e9e0294a3f6ef10eb3ba6bb"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "pip_api-0.0.34-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pip-licenses==5.5.5",
+      "description": "Dump the software license list of Python packages installed with pip.",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: issues",
+          "type": "issue-tracker",
+          "url": "https://github.com/raimon49/pip-licenses/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: releasenotes",
+          "type": "other",
+          "url": "https://github.com/raimon49/pip-licenses/releases"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: homepage",
+          "type": "website",
+          "url": "https://github.com/raimon49/pip-licenses"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "pip-licenses",
+      "purl": "pkg:pypi/pip-licenses@5.5.5",
+      "type": "library",
+      "version": "5.5.5",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f4c4c6d9e6a03612cf59f29f19dc8ab54904d82e055b8e191498f2279a224e14"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "pip_licenses-5.5.5-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pip-requirements-parser==32.0.1",
+      "description": "pip requirements parser - a mostly correct pip requirements parsing library because it uses pip's own code.",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata: Home-page",
+          "type": "website",
+          "url": "https://github.com/nexB/pip-requirements-parser"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "pip-requirements-parser",
+      "purl": "pkg:pypi/pip-requirements-parser@32.0.1",
+      "type": "library",
+      "version": "32.0.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4659bc2a667783e7a15d190f6fccf8b2486685b6dba4c19c3876314769c57526"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "pip_requirements_parser-32.0.1-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pip_audit==2.10.0",
+      "description": "A tool for scanning Python environments for known vulnerabilities",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Issues",
+          "type": "issue-tracker",
+          "url": "https://github.com/pypa/pip-audit/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/pypa/pip-audit"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://pypi.org/project/pip-audit/"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "name": "License :: OSI Approved :: Apache Software License"
+          }
+        }
+      ],
+      "name": "pip_audit",
+      "purl": "pkg:pypi/pip-audit@2.10.0",
+      "type": "library",
+      "version": "2.10.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "16e02093872fac97580303f0848fa3ad64f7ecf600736ea7835a2b24de49613f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "pip_audit-2.10.0-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "platformdirs==4.9.6",
+      "description": "A small Python package for determining appropriate platform-specific dirs, e.g. a `user data dir`.",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://platformdirs.readthedocs.io"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/tox-dev/platformdirs/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/tox-dev/platformdirs"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://platformdirs.readthedocs.io/en/latest/changelog.html"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/tox-dev/platformdirs"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "platformdirs",
+      "purl": "pkg:pypi/platformdirs@4.9.6",
+      "type": "library",
+      "version": "4.9.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e61adb1d5e5cb3441b4b7710bea7e4c12250ca49439228cc1021c00dcfac0917"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "platformdirs-4.9.6-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pluggy==1.6.0",
+      "description": "plugin and hook calling mechanisms for python",
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "pluggy",
+      "purl": "pkg:pypi/pluggy@1.6.0",
+      "type": "library",
+      "version": "1.6.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e920276dd6813095e9377c0bc5566d94c932c33b27a3e3945d8389c374dd4746"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "pluggy-1.6.0-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "prettytable==3.17.0",
+      "description": "A simple Python library for easily displaying tabular data in a visually appealing ASCII table format",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/prettytable/prettytable"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Funding",
+          "type": "other",
+          "url": "https://tidelift.com/subscription/pkg/pypi-prettytable?utm_source=pypi-prettytable&utm_medium=pypi"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://github.com/prettytable/prettytable/releases"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/prettytable/prettytable"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "name": "prettytable",
+      "purl": "pkg:pypi/prettytable@3.17.0",
+      "type": "library",
+      "version": "3.17.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "aad69b294ddbe3e1f95ef8886a060ed1666a0b83018bbf56295f6f226c43d287"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "prettytable-3.17.0-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "prompt_toolkit==3.0.52",
+      "description": "Library for building powerful interactive command lines in Python",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://python-prompt-toolkit.readthedocs.io/en/stable/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
           "type": "website",
           "url": "https://github.com/prompt-toolkit/python-prompt-toolkit"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "name": "License :: OSI Approved :: BSD License"
+          }
         }
       ],
       "name": "prompt_toolkit",
       "purl": "pkg:pypi/prompt-toolkit@3.0.52",
       "type": "library",
       "version": "3.0.52",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "BSD-3-Clause"
-          }
+          "alg": "SHA-256",
+          "content": "9aac639a3bbd33284347de5ad8d68ecc044b91a762dc39b7c21095fcd6a19955"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "prompt_toolkit-3.0.52-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L59",
-      "description": "requirements line 59: psycopg2-binary==2.9.11",
+      "bom-ref": "psycopg2-binary==2.9.11",
+      "description": "psycopg2 - Python-PostgreSQL Database Adapter",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
+          "comment": "from packaging metadata Project-URL: Download",
           "type": "distribution",
-          "url": "https://pypi.org/simple/psycopg2-binary/"
+          "url": "https://pypi.org/project/psycopg2/"
         },
         {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://www.psycopg.org/docs/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Issue Tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/psycopg/psycopg2/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Code",
+          "type": "other",
+          "url": "https://github.com/psycopg/psycopg2"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changes",
+          "type": "release-notes",
+          "url": "https://www.psycopg.org/docs/news.html"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
           "type": "website",
           "url": "https://psycopg.org/"
+        },
+        {
+          "comment": "from packaging metadata: Home-page",
+          "type": "website",
+          "url": "https://psycopg.org/"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "name": "License :: OSI Approved :: GNU Library or Lesser General Public License (LGPL)"
+          }
         }
       ],
       "name": "psycopg2-binary",
       "purl": "pkg:pypi/psycopg2-binary@2.9.11",
       "type": "library",
       "version": "2.9.11",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "LGPL-2.1-or-later"
-          }
+          "alg": "SHA-256",
+          "content": "5f3f2732cf504a1aa9e9609d02f79bea1067d99edf844ab92c247bbca143303b"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "psycopg2_binary-2.9.11-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L61",
-      "description": "requirements line 61: pyasn1==0.6.3",
+      "bom-ref": "py-serializable==2.1.0",
+      "description": "Library for serializing and deserializing Python Objects to and from JSON and XML.",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/pyasn1/"
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://py-serializable.readthedocs.io/"
         },
         {
+          "comment": "from packaging metadata Project-URL: Bug Tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/madpah/serializable/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Repository",
+          "type": "vcs",
+          "url": "https://github.com/madpah/serializable"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/madpah/serializable#readme"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "Apache-2.0"
+          }
+        },
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "name": "License :: OSI Approved :: Apache Software License"
+          }
+        }
+      ],
+      "name": "py-serializable",
+      "purl": "pkg:pypi/py-serializable@2.1.0",
+      "type": "library",
+      "version": "2.1.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b56d5d686b5a03ba4f4db5e769dc32336e142fc3bd4d68a8c25579ebb0a67304"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "py_serializable-2.1.0-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pyasn1==0.6.3",
+      "description": "Pure-Python implementation of ASN.1 types and DER/BER/CER codecs (X.208)",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://pyasn1.readthedocs.io"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Issues",
+          "type": "issue-tracker",
+          "url": "https://github.com/pyasn1/pyasn1/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/pyasn1/pyasn1"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://pyasn1.readthedocs.io/en/latest/changelog.html"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
           "type": "website",
           "url": "https://github.com/pyasn1/pyasn1"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "BSD-2-Clause"
+          }
         }
       ],
       "name": "pyasn1",
       "purl": "pkg:pypi/pyasn1@0.6.3",
       "type": "library",
       "version": "0.6.3",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "BSD-2-Clause"
-          }
+          "alg": "SHA-256",
+          "content": "a80184d120f0864a52a073acc6fc642847d0be408e7c7252f31390c0f4eadcde"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "pyasn1-0.6.3-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L63",
-      "description": "requirements line 63: pycparser==3.0",
+      "bom-ref": "pycparser==3.0",
+      "description": "C parser in Python",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/pycparser/"
-        },
-        {
+          "comment": "from packaging metadata Project-URL: Homepage",
           "type": "website",
           "url": "https://github.com/eliben/pycparser"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "BSD-3-Clause"
+          }
         }
       ],
       "name": "pycparser",
       "purl": "pkg:pypi/pycparser@3.0",
       "type": "library",
       "version": "3.0",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "BSD-3-Clause"
-          }
+          "alg": "SHA-256",
+          "content": "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "pycparser-3.0-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L65",
-      "description": "requirements line 65: pydantic==2.12.3",
+      "bom-ref": "pydantic==2.12.3",
+      "description": "Data validation using Python type hints",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/pydantic/"
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://docs.pydantic.dev"
         },
         {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/pydantic/pydantic"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Funding",
+          "type": "other",
+          "url": "https://github.com/sponsors/samuelcolvin"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://docs.pydantic.dev/latest/changelog/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
           "type": "website",
           "url": "https://github.com/pydantic/pydantic"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
         }
       ],
       "name": "pydantic",
       "purl": "pkg:pypi/pydantic@2.12.3",
       "type": "library",
       "version": "2.12.3",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "MIT"
-          }
+          "alg": "SHA-256",
+          "content": "6986454a854bc3bc6e5443e1369e06a3a456af9d339eda45510f517d9ea5c6bf"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "pydantic-2.12.3-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L67",
-      "description": "requirements line 67: pydantic-settings==2.11.0",
+      "bom-ref": "pydantic-settings==2.11.0",
+      "description": "Settings management using Pydantic",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/pydantic-settings/"
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://docs.pydantic.dev/dev-v2/concepts/pydantic_settings/"
         },
         {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/pydantic/pydantic-settings"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Funding",
+          "type": "other",
+          "url": "https://github.com/sponsors/samuelcolvin"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://github.com/pydantic/pydantic-settings/releases"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
           "type": "website",
           "url": "https://github.com/pydantic/pydantic-settings"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
         }
       ],
       "name": "pydantic-settings",
       "purl": "pkg:pypi/pydantic-settings@2.11.0",
       "type": "library",
       "version": "2.11.0",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "MIT"
-          }
+          "alg": "SHA-256",
+          "content": "fe2cea3413b9530d10f3a5875adffb17ada5c1e1bab0b2885546d7310415207c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "pydantic_settings-2.11.0-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L69",
-      "description": "requirements line 69: pydantic_core==2.41.4",
+      "bom-ref": "pydantic_core==2.41.4",
+      "description": "Core functionality for Pydantic validation and serialization",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/pydantic_core/"
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/pydantic/pydantic-core"
         },
         {
+          "comment": "from packaging metadata Project-URL: Funding",
+          "type": "other",
+          "url": "https://github.com/sponsors/samuelcolvin"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
           "type": "website",
           "url": "https://github.com/pydantic/pydantic-core"
+        },
+        {
+          "comment": "from packaging metadata: Home-page",
+          "type": "website",
+          "url": "https://github.com/pydantic/pydantic-core"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
         }
       ],
       "name": "pydantic_core",
       "purl": "pkg:pypi/pydantic-core@2.41.4",
       "type": "library",
       "version": "2.41.4",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "MIT"
-          }
+          "alg": "SHA-256",
+          "content": "2dfe3aa529c8f501babf6e502936b9e8d4698502b2cfab41e17a028d91b1ac7b"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "pydantic_core-2.41.4-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L71",
-      "description": "requirements line 71: pytest==8.4.2",
+      "bom-ref": "pyparsing==3.3.2",
+      "description": "pyparsing - Classes and methods to define and execute parsing grammars",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/pytest/"
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://pyparsing-docs.readthedocs.io/en/latest/"
         },
         {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/pyparsing/pyparsing.git"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/pyparsing/pyparsing/"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "pyparsing",
+      "purl": "pkg:pypi/pyparsing@3.3.2",
+      "type": "library",
+      "version": "3.3.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "850ba148bd908d7e2411587e247a1e4f0327839c40e2e5e6d05a007ecc69911d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "pyparsing-3.3.2-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pytest==8.4.2",
+      "description": "pytest: simple powerful testing with Python",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/pytest-dev/pytest/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Contact",
+          "type": "other",
+          "url": "https://docs.pytest.org/en/stable/contact.html"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Funding",
+          "type": "other",
+          "url": "https://docs.pytest.org/en/stable/sponsor.html"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/pytest-dev/pytest"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://docs.pytest.org/en/stable/changelog.html"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
           "type": "website",
           "url": "https://docs.pytest.org/en/latest/"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
         }
       ],
       "name": "pytest",
       "purl": "pkg:pypi/pytest@8.4.2",
       "type": "library",
+      "version": "8.4.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "872f880de3fc3a5bdc88a11b39c9710c3497a547cfa9320bc3c5e62fbf272e79"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "pytest-8.4.2-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "python-dateutil==2.9.0.post0",
+      "description": "Extensions to the standard Python datetime module",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://dateutil.readthedocs.io/en/stable/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/dateutil/dateutil"
+        },
+        {
+          "comment": "from packaging metadata: Home-page",
+          "type": "website",
+          "url": "https://github.com/dateutil/dateutil"
+        }
+      ],
       "licenses": [
         {
           "license": {
-            "id": "MIT"
+            "acknowledgement": "declared",
+            "name": "License :: OSI Approved :: Apache Software License"
           }
-        }
-      ],
-      "version": "8.4.2"
-    },
-    {
-      "bom-ref": "requirements-L73",
-      "description": "requirements line 73: python-dateutil==2.9.0.post0",
-      "externalReferences": [
-        {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/python-dateutil/"
         },
         {
-          "type": "website",
-          "url": "https://github.com/dateutil/dateutil"
+          "license": {
+            "acknowledgement": "declared",
+            "name": "License :: OSI Approved :: BSD License"
+          }
         }
       ],
       "name": "python-dateutil",
       "purl": "pkg:pypi/python-dateutil@2.9.0.post0",
       "type": "library",
       "version": "2.9.0.post0",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "name": "Apache Software License; BSD License"
-          }
+          "alg": "SHA-256",
+          "content": "a8b2bc7bffae282281c8140a97d3aa9c14da0b136dfe83f850eea9a5f7470427"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "python_dateutil-2.9.0.post0-py2.py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L75",
-      "description": "requirements line 75: python-dotenv==1.1.1",
+      "bom-ref": "python-dotenv==1.1.1",
+      "description": "Read key-value pairs from a .env file and set them as environment variables",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/python-dotenv/"
-        },
-        {
+          "comment": "from packaging metadata: Home-page",
           "type": "website",
           "url": "https://github.com/theskumar/python-dotenv"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "BSD-3-Clause"
+          }
+        },
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "name": "License :: OSI Approved :: BSD License"
+          }
         }
       ],
       "name": "python-dotenv",
       "purl": "pkg:pypi/python-dotenv@1.1.1",
       "type": "library",
       "version": "1.1.1",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "BSD-3-Clause"
-          }
+          "alg": "SHA-256",
+          "content": "31f23644fe2602f88ff55e1f5c79ba497e01224ee7737937930c448e4d0e24dc"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "python_dotenv-1.1.1-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L77",
-      "description": "requirements line 77: python-jose==3.5.0",
+      "bom-ref": "python-jose==3.5.0",
+      "description": "JOSE implementation in Python",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/python-jose/"
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://python-jose.readthedocs.io/en/latest/"
         },
         {
+          "comment": "from packaging metadata Project-URL: Tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/mpdavis/python-jose/issues/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/mpdavis/python-jose/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://github.com/mpdavis/python-jose/blob/master/CHANGELOG.md"
+        },
+        {
+          "comment": "from packaging metadata: Home-page",
           "type": "website",
           "url": "http://github.com/mpdavis/python-jose"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
         }
       ],
       "name": "python-jose",
       "purl": "pkg:pypi/python-jose@3.5.0",
       "type": "library",
       "version": "3.5.0",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "MIT"
-          }
+          "alg": "SHA-256",
+          "content": "abd1202f23d34dfad2c3d28cb8617b90acf34132c7afd60abd0b0b7d3cb55771"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "python_jose-3.5.0-py2.py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L79",
-      "description": "requirements line 79: python-multipart==0.0.20",
+      "bom-ref": "python-multipart==0.0.20",
+      "description": "A streaming multipart parser for Python",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/python-multipart/"
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://kludex.github.io/python-multipart/"
         },
         {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/Kludex/python-multipart"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://github.com/Kludex/python-multipart/blob/master/CHANGELOG.md"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
           "type": "website",
           "url": "https://github.com/Kludex/python-multipart"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "Apache-2.0"
+          }
         }
       ],
       "name": "python-multipart",
       "purl": "pkg:pypi/python-multipart@0.0.20",
       "type": "library",
       "version": "0.0.20",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "Apache-2.0"
-          }
+          "alg": "SHA-256",
+          "content": "8a62d3a8335e06589fe01f2a3e178cdcc632f3fbe0d492ad9ee0ec35aab1f104"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "python_multipart-0.0.20-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L81",
-      "description": "requirements line 81: redis==7.0.0",
+      "bom-ref": "redis==7.0.0",
+      "description": "Python client for Redis database and key-value store",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/redis/"
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://redis.readthedocs.io/en/latest/"
         },
         {
+          "comment": "from packaging metadata Project-URL: Issue tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/redis/redis-py/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Code",
+          "type": "other",
+          "url": "https://github.com/redis/redis-py"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changes",
+          "type": "release-notes",
+          "url": "https://github.com/redis/redis-py/releases"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
           "type": "website",
           "url": "https://github.com/redis/redis-py"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
         }
       ],
       "name": "redis",
       "purl": "pkg:pypi/redis@7.0.0",
       "type": "library",
       "version": "7.0.0",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "MIT"
-          }
+          "alg": "SHA-256",
+          "content": "1e66c8355b3443af78367c4937484cd875fdf9f5f14e1fed14aa95869e64f6d1"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "redis-7.0.0-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L83",
-      "description": "requirements line 83: rsa==4.9.1",
+      "bom-ref": "referencing==0.37.0",
+      "description": "JSON Referencing + Python",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/rsa/"
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://referencing.readthedocs.io/"
         },
         {
+          "comment": "from packaging metadata Project-URL: Issues",
+          "type": "issue-tracker",
+          "url": "https://github.com/python-jsonschema/referencing/issues/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/python-jsonschema/referencing"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Funding",
+          "type": "other",
+          "url": "https://github.com/sponsors/Julian"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Tidelift",
+          "type": "other",
+          "url": "https://tidelift.com/subscription/pkg/pypi-referencing?utm_source=pypi-referencing&utm_medium=referral&utm_campaign=pypi-link"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://referencing.readthedocs.io/en/stable/changes/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/python-jsonschema/referencing"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "referencing",
+      "purl": "pkg:pypi/referencing@0.37.0",
+      "type": "library",
+      "version": "0.37.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "381329a9f99628c9069361716891d34ad94af76e461dcb0335825aecc7692231"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "referencing-0.37.0-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "requests==2.33.1",
+      "description": "Python HTTP for Humans.",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://requests.readthedocs.io"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/psf/requests"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "Apache-2.0"
+          }
+        },
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "name": "License :: OSI Approved :: Apache Software License"
+          }
+        }
+      ],
+      "name": "requests",
+      "purl": "pkg:pypi/requests@2.33.1",
+      "type": "library",
+      "version": "2.33.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4e6d1ef462f3626a1f0a0a9c42dd93c63bad33f9f1c1937509b8c5c8718ab56a"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "requests-2.33.1-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "rfc3339-validator==0.1.4",
+      "description": "A pure python RFC3339 validator",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata: Home-page",
+          "type": "website",
+          "url": "https://github.com/naimetti/rfc3339-validator"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "rfc3339-validator",
+      "purl": "pkg:pypi/rfc3339-validator@0.1.4",
+      "type": "library",
+      "version": "0.1.4",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "24f6ec1eda14ef823da9e36ec7113124b39c04d50a4d3d3a3c2859577e7791fa"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "rfc3339_validator-0.1.4-py2.py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "rfc3986-validator==0.1.1",
+      "description": "Pure python rfc3986 validator",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata: Home-page",
+          "type": "website",
+          "url": "https://github.com/naimetti/rfc3986-validator"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "rfc3986-validator",
+      "purl": "pkg:pypi/rfc3986-validator@0.1.1",
+      "type": "library",
+      "version": "0.1.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2f235c432ef459970b4306369336b9d5dbdda31b510ca1e327636e01f528bfa9"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "rfc3986_validator-0.1.1-py2.py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "rfc3987-syntax==1.1.0",
+      "description": "Helper functions to syntactically validate strings according to RFC 3987.",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://github.com/willynilly/rfc3987-syntax#readme"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Issues",
+          "type": "issue-tracker",
+          "url": "https://github.com/willynilly/rfc3987-syntax/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/willynilly/rfc3987-syntax"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/willynilly/rfc3987-syntax"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "rfc3987-syntax",
+      "purl": "pkg:pypi/rfc3987-syntax@1.1.0",
+      "type": "library",
+      "version": "1.1.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6c3d97604e4c5ce9f714898e05401a0445a641cfa276432b0a648c80856f6a3f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "rfc3987_syntax-1.1.0-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "rich==15.0.0",
+      "description": "Render rich text, tables, progress bars, syntax highlighting, markdown and more to the terminal",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://rich.readthedocs.io/en/latest/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/Textualize/rich"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "rich",
+      "purl": "pkg:pypi/rich@15.0.0",
+      "type": "library",
+      "version": "15.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "33bd4ef74232fb73fe9279a257718407f169c09b78a87ad3d296f548e27de0bb"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "rich-15.0.0-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "rpds-py==0.30.0",
+      "description": "Python bindings to Rust's persistent data structures (rpds)",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://rpds.readthedocs.io/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Issues",
+          "type": "issue-tracker",
+          "url": "https://github.com/crate-py/rpds/issues/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/crate-py/rpds"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Upstream",
+          "type": "other",
+          "url": "https://github.com/orium/rpds"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Funding",
+          "type": "other",
+          "url": "https://github.com/sponsors/Julian"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Tidelift",
+          "type": "other",
+          "url": "https://tidelift.com/subscription/pkg/pypi-rpds-py?utm_source=pypi-rpds-py&utm_medium=referral&utm_campaign=pypi-link"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/crate-py/rpds"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "rpds-py",
+      "purl": "pkg:pypi/rpds-py@0.30.0",
+      "type": "library",
+      "version": "0.30.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0c0e95f6819a19965ff420f65578bacb0b00f251fefe2c8b23347c37174271f3"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "rpds_py-0.30.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "rsa==4.9.1",
+      "description": "Pure-Python RSA implementation",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Repository",
+          "type": "vcs",
+          "url": "https://github.com/sybrenstuvel/python-rsa"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
           "type": "website",
           "url": "https://stuvel.eu/rsa"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "Apache-2.0"
+          }
+        },
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "name": "License :: OSI Approved :: Apache Software License"
+          }
         }
       ],
       "name": "rsa",
       "purl": "pkg:pypi/rsa@4.9.1",
       "type": "library",
       "version": "4.9.1",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "Apache-2.0"
-          }
+          "alg": "SHA-256",
+          "content": "68635866661c6836b8d39430f97a996acbd61bfa49406748ea243539fe239762"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "rsa-4.9.1-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L85",
-      "description": "requirements line 85: six==1.17.0",
+      "bom-ref": "s3transfer==0.17.0",
+      "description": "An Amazon S3 Transfer Manager",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/six/"
+          "comment": "from packaging metadata: Home-page",
+          "type": "website",
+          "url": "https://github.com/boto/s3transfer"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "name": "License :: OSI Approved :: Apache Software License"
+          }
+        }
+      ],
+      "name": "s3transfer",
+      "purl": "pkg:pypi/s3transfer@0.17.0",
+      "type": "library",
+      "version": "0.17.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ce3801712acf4ad3e89fb9990df97b4972e93f4b3b0004d214be5bce12814c20"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "s3transfer-0.17.0-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "setuptools==65.5.0",
+      "description": "Easily download, build, install, upgrade, and uninstall Python packages",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://setuptools.pypa.io/"
         },
         {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://setuptools.pypa.io/en/stable/history.html"
+        },
+        {
+          "comment": "from packaging metadata: Home-page",
+          "type": "website",
+          "url": "https://github.com/pypa/setuptools"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "setuptools",
+      "purl": "pkg:pypi/setuptools@65.5.0",
+      "type": "library",
+      "version": "65.5.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f62ea9da9ed6289bfe868cd6845968a2c854d1427f8548d52cae02a42b4f0356"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "setuptools-65.5.0-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "six==1.17.0",
+      "description": "Python 2 and 3 compatibility utilities",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata: Home-page",
           "type": "website",
           "url": "https://github.com/benjaminp/six"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
         }
       ],
       "name": "six",
       "purl": "pkg:pypi/six@1.17.0",
       "type": "library",
       "version": "1.17.0",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "MIT"
-          }
+          "alg": "SHA-256",
+          "content": "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "six-1.17.0-py2.py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L87",
-      "description": "requirements line 87: sniffio==1.3.1",
+      "bom-ref": "sniffio==1.3.1",
+      "description": "Sniff out which async library your code is running under",
+      "evidence": {
+        "licenses": [
+          {
+            "license": {
+              "acknowledgement": "declared",
+              "id": "MIT"
+            }
+          },
+          {
+            "license": {
+              "acknowledgement": "declared",
+              "name": "License :: OSI Approved :: Apache Software License"
+            }
+          }
+        ]
+      },
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/sniffio/"
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://sniffio.readthedocs.io/"
         },
         {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://sniffio.readthedocs.io/en/latest/history.html"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
           "type": "website",
           "url": "https://github.com/python-trio/sniffio"
+        }
+      ],
+      "licenses": [
+        {
+          "acknowledgement": "declared",
+          "expression": "MIT OR Apache-2.0"
         }
       ],
       "name": "sniffio",
       "purl": "pkg:pypi/sniffio@1.3.1",
       "type": "library",
       "version": "1.3.1",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "name": "Apache Software License; MIT License"
-          }
+          "alg": "SHA-256",
+          "content": "2f6da418d1f1e0fddd844478f41680e794e6051915791a034ff65e5f100525a2"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "sniffio-1.3.1-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L91",
-      "description": "requirements line 91: starlette==0.48.0",
+      "bom-ref": "sortedcontainers==2.4.0",
+      "description": "Sorted Containers -- Sorted List, Sorted Dict, Sorted Set",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/starlette/"
+          "comment": "from packaging metadata: Home-page",
+          "type": "website",
+          "url": "http://www.grantjenks.com/docs/sortedcontainers/"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "name": "License :: OSI Approved :: Apache Software License"
+          }
+        }
+      ],
+      "name": "sortedcontainers",
+      "purl": "pkg:pypi/sortedcontainers@2.4.0",
+      "type": "library",
+      "version": "2.4.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a163dcaede0f1c021485e957a39245190e74249897e2ae4b2aa38595db237ee0"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "sortedcontainers-2.4.0-py2.py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "starlette==0.48.0",
+      "description": "The little ASGI library that shines.",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://www.starlette.io/"
         },
         {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/Kludex/starlette"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Funding",
+          "type": "other",
+          "url": "https://github.com/sponsors/Kludex"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://www.starlette.io/release-notes/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
           "type": "website",
           "url": "https://github.com/Kludex/starlette"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "BSD-3-Clause"
+          }
         }
       ],
       "name": "starlette",
       "purl": "pkg:pypi/starlette@0.48.0",
       "type": "library",
       "version": "0.48.0",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "BSD-3-Clause"
-          }
+          "alg": "SHA-256",
+          "content": "0764ca97b097582558ecb498132ed0c7d942f233f365b86ba37770e026510659"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "starlette-0.48.0-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L93",
-      "description": "requirements line 93: structlog==25.5.0",
+      "bom-ref": "structlog==25.5.0",
+      "description": "Structured Logging for Python",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/structlog/"
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://www.structlog.org/"
         },
         {
-          "type": "website",
+          "comment": "from packaging metadata Project-URL: Bluesky",
+          "type": "other",
+          "url": "https://bsky.app/profile/hynek.me"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Funding",
+          "type": "other",
+          "url": "https://github.com/sponsors/hynek"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Mastodon",
+          "type": "other",
+          "url": "https://mastodon.social/@hynek"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Tidelift",
+          "type": "other",
+          "url": "https://tidelift.com?utm_source=lifter&utm_medium=referral&utm_campaign=hynek"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Twitter",
+          "type": "other",
+          "url": "https://twitter.com/hynek"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
           "url": "https://github.com/hynek/structlog/blob/main/CHANGELOG.md"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: GitHub",
+          "type": "vcs",
+          "url": "https://github.com/hynek/structlog"
+        }
+      ],
+      "licenses": [
+        {
+          "acknowledgement": "declared",
+          "expression": "MIT OR Apache-2.0"
         }
       ],
       "name": "structlog",
       "purl": "pkg:pypi/structlog@25.5.0",
       "type": "library",
       "version": "25.5.0",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "name": "MIT OR Apache-2.0"
-          }
+          "alg": "SHA-256",
+          "content": "a8453e9b9e636ec59bd9e79bbd4a72f025981b3ba0f5837aebf48f02f37a7f9f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "structlog-25.5.0-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L95",
-      "description": "requirements line 95: tomli==2.4.1",
+      "bom-ref": "tomli==2.4.1",
+      "description": "A lil' TOML parser",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/tomli/"
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://github.com/hukkin/tomli/blob/master/CHANGELOG.md"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/hukkin/tomli"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
         }
       ],
       "name": "tomli",
       "purl": "pkg:pypi/tomli@2.4.1",
       "type": "library",
       "version": "2.4.1",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "name": "NOASSERTION"
-          }
+          "alg": "SHA-256",
+          "content": "5a881ab208c0baf688221f8cecc5401bd291d67e38a1ac884d6736cbcd8247e9"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "tomli-2.4.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L97",
-      "description": "requirements line 97: typing-inspection==0.4.2",
+      "bom-ref": "tomli_w==1.2.0",
+      "description": "A lil' TOML writer",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/typing-inspection/"
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://github.com/hukkin/tomli-w/blob/master/CHANGELOG.md"
         },
         {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/hukkin/tomli-w"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "tomli_w",
+      "purl": "pkg:pypi/tomli-w@1.2.0",
+      "type": "library",
+      "version": "1.2.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "188306098d013b691fcadc011abd66727d3c414c571bb01b1a174ba8c983cf90"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "tomli_w-1.2.0-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "typing-inspection==0.4.2",
+      "description": "Runtime typing introspection tools",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://pydantic.github.io/typing-inspection/dev/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/pydantic/typing-inspection"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://github.com/pydantic/typing-inspection/blob/main/HISTORY.md"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
           "type": "website",
           "url": "https://github.com/pydantic/typing-inspection"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
         }
       ],
       "name": "typing-inspection",
       "purl": "pkg:pypi/typing-inspection@0.4.2",
       "type": "library",
       "version": "0.4.2",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "MIT"
-          }
+          "alg": "SHA-256",
+          "content": "4ed1cacbdc298c220f1bd249ed5287caa16f34d44ef4e9c3d0cbad5b521545e7"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "typing_inspection-0.4.2-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L99",
-      "description": "requirements line 99: typing_extensions==4.15.0",
+      "bom-ref": "typing_extensions==4.15.0",
+      "description": "Backported and Experimental Type Hints for Python 3.9+",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/typing_extensions/"
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://typing-extensions.readthedocs.io/"
         },
         {
+          "comment": "from packaging metadata Project-URL: Bug Tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/python/typing_extensions/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Q & A",
+          "type": "other",
+          "url": "https://github.com/python/typing/discussions"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changes",
+          "type": "release-notes",
+          "url": "https://github.com/python/typing_extensions/blob/main/CHANGELOG.md"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Repository",
+          "type": "vcs",
+          "url": "https://github.com/python/typing_extensions"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Home",
           "type": "website",
           "url": "https://github.com/python/typing_extensions"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "PSF-2.0"
+          }
         }
       ],
       "name": "typing_extensions",
       "purl": "pkg:pypi/typing-extensions@4.15.0",
       "type": "library",
       "version": "4.15.0",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "PSF-2.0"
-          }
+          "alg": "SHA-256",
+          "content": "f0fa19c6845758ab08074a0cfa8b7aecb71c999ca73d62883bc25cc018c4e548"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "typing_extensions-4.15.0-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L101",
-      "description": "requirements line 101: tzdata==2025.2",
+      "bom-ref": "tzdata==2025.2",
+      "description": "Provider of IANA time zone data",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/tzdata/"
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://tzdata.readthedocs.io"
         },
         {
+          "comment": "from packaging metadata Project-URL: Bug Reports",
+          "type": "issue-tracker",
+          "url": "https://github.com/python/tzdata/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/python/tzdata"
+        },
+        {
+          "comment": "from packaging metadata: Home-page",
           "type": "website",
           "url": "https://github.com/python/tzdata"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "Apache-2.0"
+          }
+        },
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "name": "License :: OSI Approved :: Apache Software License"
+          }
         }
       ],
       "name": "tzdata",
       "purl": "pkg:pypi/tzdata@2025.2",
       "type": "library",
       "version": "2025.2",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "Apache-2.0"
-          }
+          "alg": "SHA-256",
+          "content": "1a403fada01ff9221ca8044d701868fa132215d84beb92242d9acd2147f667a8"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "tzdata-2025.2-py2.py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L103",
-      "description": "requirements line 103: uvicorn==0.38.0",
+      "bom-ref": "uri-template==1.3.0",
+      "description": "RFC 6570 URI Template Processor",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/uvicorn/"
+          "comment": "from packaging metadata Project-URL: homepage",
+          "type": "website",
+          "url": "https://gitlab.linss.com/open-source/python/uri-template"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "uri-template",
+      "purl": "pkg:pypi/uri-template@1.3.0",
+      "type": "library",
+      "version": "1.3.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a44a133ea12d44a0c0f06d7d42a52d71282e77e2f937d8abd5655b8d56fc1363"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "uri_template-1.3.0-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "urllib3==2.6.3",
+      "description": "HTTP library with thread-safe connection pooling, file post, and more.",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://urllib3.readthedocs.io"
         },
         {
+          "comment": "from packaging metadata Project-URL: Issue tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/urllib3/urllib3/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Code",
+          "type": "other",
+          "url": "https://github.com/urllib3/urllib3"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://github.com/urllib3/urllib3/blob/main/CHANGES.rst"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "urllib3",
+      "purl": "pkg:pypi/urllib3@2.6.3",
+      "type": "library",
+      "version": "2.6.3",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bf272323e553dfb2e87d9bfd225ca7b0f467b919d7bbd355436d3fd37cb0acd4"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "urllib3-2.6.3-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "uvicorn==0.38.0",
+      "description": "The lightning-fast ASGI server.",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Source",
+          "type": "other",
+          "url": "https://github.com/Kludex/uvicorn"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Funding",
+          "type": "other",
+          "url": "https://github.com/sponsors/encode"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://uvicorn.dev/release-notes"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
           "type": "website",
           "url": "https://uvicorn.dev/"
         }
       ],
-      "name": "uvicorn",
-      "purl": "pkg:pypi/uvicorn@0.38.0",
-      "type": "library",
-      "version": "0.38.0",
       "licenses": [
         {
           "license": {
+            "acknowledgement": "declared",
             "id": "BSD-3-Clause"
           }
+        }
+      ],
+      "name": "uvicorn",
+      "properties": [
+        {
+          "name": "cdx:python:package:required-extra",
+          "value": "standard"
+        },
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "uvicorn-0.38.0-py3-none-any.whl"
+        }
+      ],
+      "purl": "pkg:pypi/uvicorn@0.38.0",
+      "type": "library",
+      "version": "0.38.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "48c0afd214ceb59340075b4a052ea1ee91c16fbc2a9b1469cca0e54566977b02"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L105",
-      "description": "requirements line 105: vine==5.1.0",
+      "bom-ref": "vine==5.1.0",
+      "description": "Python promises.",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/vine/"
-        },
-        {
+          "comment": "from packaging metadata: Home-page",
           "type": "website",
           "url": "https://github.com/celery/vine"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "name": "License :: OSI Approved :: BSD License"
+          }
         }
       ],
       "name": "vine",
       "purl": "pkg:pypi/vine@5.1.0",
       "type": "library",
       "version": "5.1.0",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "id": "BSD-3-Clause"
-          }
+          "alg": "SHA-256",
+          "content": "40fdf3c48b2cfe1c38a49e9ae2da6fda88e4794c810050a728bd7413811fb1dc"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "vine-5.1.0-py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L107",
-      "description": "requirements line 107: wcwidth==0.2.14",
+      "bom-ref": "wcwidth==0.2.14",
+      "description": "Measures the displayed width of unicode strings in a terminal",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/wcwidth/"
+          "comment": "from packaging metadata: Home-page",
+          "type": "website",
+          "url": "https://github.com/jquast/wcwidth"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "MIT"
+          }
         }
       ],
       "name": "wcwidth",
       "purl": "pkg:pypi/wcwidth@0.2.14",
       "type": "library",
       "version": "0.2.14",
-      "licenses": [
+      "hashes": [
         {
-          "license": {
-            "name": "NOASSERTION"
-          }
+          "alg": "SHA-256",
+          "content": "a7bb560c8aee30f9957e5f9895805edd20602f2d7f720186dfd906e82b4982e1"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "wcwidth-0.2.14-py2.py3-none-any.whl"
         }
       ]
     },
     {
-      "bom-ref": "requirements-L114",
-      "description": "requirements line 114: websockets==16.0",
+      "bom-ref": "webcolors==25.10.0",
+      "description": "A library for working with the color formats defined by HTML and CSS.",
       "externalReferences": [
         {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/websockets/"
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://webcolors.readthedocs.io"
         },
         {
+          "comment": "from packaging metadata Project-URL: Source Code",
+          "type": "other",
+          "url": "https://github.com/ubernostrum/webcolors"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "BSD-3-Clause"
+          }
+        },
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "name": "License :: OSI Approved :: BSD License"
+          }
+        }
+      ],
+      "name": "webcolors",
+      "purl": "pkg:pypi/webcolors@25.10.0",
+      "type": "library",
+      "version": "25.10.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "032c727334856fc0b968f63daa252a1ac93d33db2f5267756623c210e57a4f1d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "webcolors-25.10.0-py3-none-any.whl"
+        }
+      ]
+    },
+    {
+      "bom-ref": "websockets==16.0",
+      "description": "An implementation of the WebSocket Protocol (RFC 6455 & 7692)",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://websockets.readthedocs.io/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Tracker",
+          "type": "issue-tracker",
+          "url": "https://github.com/python-websockets/websockets/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Funding",
+          "type": "other",
+          "url": "https://tidelift.com/subscription/pkg/pypi-websockets?utm_source=pypi-websockets&utm_medium=referral&utm_campaign=readme"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://websockets.readthedocs.io/en/stable/project/changelog.html"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
           "type": "website",
           "url": "https://github.com/python-websockets/websockets"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "BSD-3-Clause"
+          }
         }
       ],
       "name": "websockets",
       "purl": "pkg:pypi/websockets@16.0",
       "type": "library",
-      "licenses": [
+      "version": "16.0",
+      "hashes": [
         {
-          "license": {
-            "id": "BSD-3-Clause"
-          }
+          "alg": "SHA-256",
+          "content": "7d837379b647c0c4c2355c2499723f82f1635fd2c26510e1f587d89bc2199e72"
         }
       ],
-      "version": "16.0"
+      "properties": [
+        {
+          "name": "caredio:sbom:hash_source_filename",
+          "value": "websockets-16.0-cp310-cp310-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl"
+        }
+      ]
     }
   ],
   "dependencies": [
     {
-      "ref": "requirements-L1"
+      "dependsOn": [
+        "filelock==3.29.0",
+        "msgpack==1.1.2",
+        "pytest==8.4.2",
+        "redis==7.0.0",
+        "requests==2.33.1"
+      ],
+      "ref": "CacheControl==0.14.4"
     },
     {
-      "ref": "requirements-L101"
+      "dependsOn": [
+        "MarkupSafe==3.0.3",
+        "pytest==8.4.2"
+      ],
+      "ref": "Mako==1.3.10"
     },
     {
-      "ref": "requirements-L103"
+      "ref": "MarkupSafe==3.0.3"
     },
     {
-      "ref": "requirements-L105"
+      "dependsOn": [
+        "cryptography==47.0.0",
+        "pytest==8.4.2",
+        "typing_extensions==4.15.0"
+      ],
+      "ref": "PyJWT==2.12.1"
     },
     {
-      "ref": "requirements-L107"
+      "dependsOn": [
+        "colorama==0.4.6"
+      ],
+      "ref": "Pygments==2.20.0"
     },
     {
-      "ref": "requirements-L109"
+      "dependsOn": [
+        "greenlet==3.2.4",
+        "psycopg2-binary==2.9.11",
+        "typing_extensions==4.15.0"
+      ],
+      "ref": "SQLAlchemy==2.0.44"
     },
     {
-      "ref": "requirements-L11"
+      "dependsOn": [
+        "Mako==1.3.10",
+        "SQLAlchemy==2.0.44",
+        "tomli==2.4.1",
+        "typing_extensions==4.15.0",
+        "tzdata==2025.2"
+      ],
+      "ref": "alembic==1.17.0"
     },
     {
-      "ref": "requirements-L111"
+      "dependsOn": [
+        "vine==5.1.0"
+      ],
+      "ref": "amqp==5.3.1"
     },
     {
-      "ref": "requirements-L113"
+      "dependsOn": [
+        "typing_extensions==4.15.0"
+      ],
+      "ref": "annotated-types==0.7.0"
     },
     {
-      "ref": "requirements-L114"
+      "dependsOn": [
+        "exceptiongroup==1.3.1",
+        "idna==3.11",
+        "sniffio==1.3.1",
+        "typing_extensions==4.15.0"
+      ],
+      "ref": "anyio==4.11.0"
     },
     {
-      "ref": "requirements-L13"
+      "dependsOn": [
+        "pytest==8.4.2",
+        "python-dateutil==2.9.0.post0",
+        "tzdata==2025.2"
+      ],
+      "ref": "arrow==1.4.0"
     },
     {
-      "ref": "requirements-L15"
+      "ref": "async-timeout==5.0.1"
     },
     {
-      "ref": "requirements-L17"
+      "ref": "attrs==26.1.0"
     },
     {
-      "ref": "requirements-L19"
+      "ref": "billiard==4.2.2"
     },
     {
-      "ref": "requirements-L21"
+      "dependsOn": [
+        "pytest==8.4.2"
+      ],
+      "ref": "boolean.py==5.0"
     },
     {
-      "ref": "requirements-L23"
+      "dependsOn": [
+        "botocore==1.43.5",
+        "jmespath==1.1.0",
+        "s3transfer==0.17.0"
+      ],
+      "ref": "boto3==1.43.5"
     },
     {
-      "ref": "requirements-L25"
+      "dependsOn": [
+        "jmespath==1.1.0",
+        "python-dateutil==2.9.0.post0",
+        "urllib3==2.6.3"
+      ],
+      "ref": "botocore==1.43.5"
     },
     {
-      "ref": "requirements-L27"
+      "dependsOn": [
+        "billiard==4.2.2",
+        "boto3==1.43.5",
+        "click-didyoumean==0.3.1",
+        "click-plugins==1.1.1.2",
+        "click-repl==0.3.0",
+        "click==8.3.0",
+        "cryptography==47.0.0",
+        "kombu==5.5.4",
+        "pydantic==2.12.3",
+        "python-dateutil==2.9.0.post0",
+        "urllib3==2.6.3",
+        "vine==5.1.0"
+      ],
+      "ref": "celery==5.5.3"
     },
     {
-      "ref": "requirements-L29"
+      "ref": "certifi==2026.4.22"
     },
     {
-      "ref": "requirements-L3"
+      "dependsOn": [
+        "pycparser==3.0"
+      ],
+      "ref": "cffi==2.0.0"
     },
     {
-      "ref": "requirements-L31"
+      "ref": "chardet==5.2.0"
     },
     {
-      "ref": "requirements-L33"
+      "ref": "charset-normalizer==3.4.7"
     },
     {
-      "ref": "requirements-L35"
+      "dependsOn": [
+        "click==8.3.0"
+      ],
+      "ref": "click-didyoumean==0.3.1"
     },
     {
-      "ref": "requirements-L37"
+      "dependsOn": [
+        "click==8.3.0",
+        "pytest==8.4.2"
+      ],
+      "ref": "click-plugins==1.1.1.2"
     },
     {
-      "ref": "requirements-L39"
+      "dependsOn": [
+        "click==8.3.0",
+        "prompt_toolkit==3.0.52",
+        "pytest==8.4.2"
+      ],
+      "ref": "click-repl==0.3.0"
     },
     {
-      "ref": "requirements-L41"
+      "dependsOn": [
+        "colorama==0.4.6"
+      ],
+      "ref": "click==8.3.0"
     },
     {
-      "ref": "requirements-L43"
+      "ref": "colorama==0.4.6"
     },
     {
-      "ref": "requirements-L45"
+      "dependsOn": [
+        "cffi==2.0.0",
+        "typing_extensions==4.15.0"
+      ],
+      "ref": "cryptography==47.0.0"
     },
     {
-      "ref": "requirements-L47"
+      "dependsOn": [
+        "chardet==5.2.0",
+        "cyclonedx-python-lib==11.7.0",
+        "packageurl-python==0.17.6",
+        "packaging==25.0",
+        "pip-requirements-parser==32.0.1",
+        "tomli==2.4.1"
+      ],
+      "ref": "cyclonedx-bom==7.3.0"
     },
     {
-      "ref": "requirements-L49"
+      "dependsOn": [
+        "jsonschema==4.26.0",
+        "license-expression==30.4.4",
+        "lxml==6.1.0",
+        "packageurl-python==0.17.6",
+        "py-serializable==2.1.0",
+        "referencing==0.37.0",
+        "sortedcontainers==2.4.0",
+        "typing_extensions==4.15.0"
+      ],
+      "ref": "cyclonedx-python-lib==11.7.0"
     },
     {
-      "ref": "requirements-L5"
+      "ref": "defusedxml==0.7.1"
     },
     {
-      "ref": "requirements-L51"
+      "dependsOn": [
+        "python-dotenv==1.1.1"
+      ],
+      "ref": "dotenv==0.9.9"
     },
     {
-      "ref": "requirements-L53"
+      "dependsOn": [
+        "six==1.17.0"
+      ],
+      "ref": "ecdsa==0.19.2"
     },
     {
-      "ref": "requirements-L55"
+      "dependsOn": [
+        "pytest==8.4.2",
+        "typing_extensions==4.15.0"
+      ],
+      "ref": "exceptiongroup==1.3.1"
     },
     {
-      "ref": "requirements-L57"
+      "dependsOn": [
+        "httpx==0.28.1",
+        "pydantic-settings==2.11.0",
+        "pydantic==2.12.3",
+        "python-multipart==0.0.20",
+        "starlette==0.48.0",
+        "typing_extensions==4.15.0",
+        "uvicorn==0.38.0"
+      ],
+      "ref": "fastapi==0.119.0"
     },
     {
-      "ref": "requirements-L59"
+      "ref": "filelock==3.29.0"
     },
     {
-      "ref": "requirements-L61"
+      "ref": "fqdn==1.5.1"
     },
     {
-      "ref": "requirements-L63"
+      "dependsOn": [
+        "setuptools==65.5.0"
+      ],
+      "ref": "greenlet==3.2.4"
     },
     {
-      "ref": "requirements-L65"
+      "ref": "h11==0.16.0"
     },
     {
-      "ref": "requirements-L67"
+      "dependsOn": [
+        "anyio==4.11.0",
+        "certifi==2026.4.22",
+        "h11==0.16.0"
+      ],
+      "ref": "httpcore==1.0.9"
     },
     {
-      "ref": "requirements-L69"
+      "dependsOn": [
+        "Pygments==2.20.0",
+        "anyio==4.11.0",
+        "certifi==2026.4.22",
+        "click==8.3.0",
+        "httpcore==1.0.9",
+        "idna==3.11",
+        "rich==15.0.0"
+      ],
+      "ref": "httpx==0.28.1"
     },
     {
-      "ref": "requirements-L7"
+      "dependsOn": [
+        "pytest==8.4.2"
+      ],
+      "ref": "idna==3.11"
     },
     {
-      "ref": "requirements-L71"
+      "ref": "iniconfig==2.3.0"
     },
     {
-      "ref": "requirements-L73"
+      "dependsOn": [
+        "arrow==1.4.0"
+      ],
+      "ref": "isoduration==20.11.0"
     },
     {
-      "ref": "requirements-L75"
+      "ref": "jmespath==1.1.0"
     },
     {
-      "ref": "requirements-L77"
+      "ref": "jsonpointer==3.1.1"
     },
     {
-      "ref": "requirements-L79"
+      "dependsOn": [
+        "referencing==0.37.0"
+      ],
+      "ref": "jsonschema-specifications==2025.9.1"
     },
     {
-      "ref": "requirements-L81"
+      "dependsOn": [
+        "attrs==26.1.0",
+        "fqdn==1.5.1",
+        "idna==3.11",
+        "isoduration==20.11.0",
+        "jsonpointer==3.1.1",
+        "jsonschema-specifications==2025.9.1",
+        "referencing==0.37.0",
+        "rfc3339-validator==0.1.4",
+        "rfc3986-validator==0.1.1",
+        "rfc3987-syntax==1.1.0",
+        "rpds-py==0.30.0",
+        "uri-template==1.3.0",
+        "webcolors==25.10.0"
+      ],
+      "ref": "jsonschema==4.26.0"
     },
     {
-      "ref": "requirements-L83"
+      "dependsOn": [
+        "SQLAlchemy==2.0.44",
+        "amqp==5.3.1",
+        "boto3==1.43.5",
+        "msgpack==1.1.2",
+        "packaging==25.0",
+        "redis==7.0.0",
+        "tzdata==2025.2",
+        "urllib3==2.6.3",
+        "vine==5.1.0"
+      ],
+      "ref": "kombu==5.5.4"
     },
     {
-      "ref": "requirements-L85"
+      "ref": "lark==1.3.1"
     },
     {
-      "ref": "requirements-L87"
+      "dependsOn": [
+        "boolean.py==5.0",
+        "pytest==8.4.2"
+      ],
+      "ref": "license-expression==30.4.4"
     },
     {
-      "ref": "requirements-L89"
+      "ref": "lxml==6.1.0"
     },
     {
-      "ref": "requirements-L9"
+      "dependsOn": [
+        "mdurl==0.1.2",
+        "pytest==8.4.2",
+        "requests==2.33.1"
+      ],
+      "ref": "markdown-it-py==4.2.0"
     },
     {
-      "ref": "requirements-L91"
+      "ref": "mdurl==0.1.2"
     },
     {
-      "ref": "requirements-L93"
+      "ref": "msgpack==1.1.2"
     },
     {
-      "ref": "requirements-L95"
+      "ref": "numpy==2.2.6"
     },
     {
-      "ref": "requirements-L97"
+      "dependsOn": [
+        "SQLAlchemy==2.0.44",
+        "pytest==8.4.2",
+        "setuptools==65.5.0"
+      ],
+      "ref": "packageurl-python==0.17.6"
     },
     {
-      "ref": "requirements-L99"
+      "ref": "packaging==25.0"
+    },
+    {
+      "dependsOn": [
+        "pip==26.1.1"
+      ],
+      "ref": "pip-api==0.0.34"
+    },
+    {
+      "dependsOn": [
+        "prettytable==3.17.0",
+        "tomli==2.4.1",
+        "tomli_w==1.2.0"
+      ],
+      "ref": "pip-licenses==5.5.5"
+    },
+    {
+      "dependsOn": [
+        "packaging==25.0",
+        "pyparsing==3.3.2",
+        "pytest==8.4.2"
+      ],
+      "ref": "pip-requirements-parser==32.0.1"
+    },
+    {
+      "ref": "pip==26.1.1"
+    },
+    {
+      "dependsOn": [
+        "CacheControl==0.14.4",
+        "cyclonedx-python-lib==11.7.0",
+        "packaging==25.0",
+        "pip-api==0.0.34",
+        "pip-requirements-parser==32.0.1",
+        "platformdirs==4.9.6",
+        "pytest==8.4.2",
+        "requests==2.33.1",
+        "rich==15.0.0",
+        "tomli==2.4.1",
+        "tomli_w==1.2.0"
+      ],
+      "ref": "pip_audit==2.10.0"
+    },
+    {
+      "ref": "platformdirs==4.9.6"
+    },
+    {
+      "dependsOn": [
+        "pytest==8.4.2"
+      ],
+      "ref": "pluggy==1.6.0"
+    },
+    {
+      "dependsOn": [
+        "pytest==8.4.2",
+        "wcwidth==0.2.14"
+      ],
+      "ref": "prettytable==3.17.0"
+    },
+    {
+      "dependsOn": [
+        "wcwidth==0.2.14"
+      ],
+      "ref": "prompt_toolkit==3.0.52"
+    },
+    {
+      "ref": "psycopg2-binary==2.9.11"
+    },
+    {
+      "dependsOn": [
+        "defusedxml==0.7.1"
+      ],
+      "ref": "py-serializable==2.1.0"
+    },
+    {
+      "ref": "pyasn1==0.6.3"
+    },
+    {
+      "ref": "pycparser==3.0"
+    },
+    {
+      "dependsOn": [
+        "boto3==1.43.5",
+        "pydantic==2.12.3",
+        "python-dotenv==1.1.1",
+        "tomli==2.4.1",
+        "typing-inspection==0.4.2"
+      ],
+      "ref": "pydantic-settings==2.11.0"
+    },
+    {
+      "dependsOn": [
+        "annotated-types==0.7.0",
+        "pydantic_core==2.41.4",
+        "typing-inspection==0.4.2",
+        "typing_extensions==4.15.0",
+        "tzdata==2025.2"
+      ],
+      "ref": "pydantic==2.12.3"
+    },
+    {
+      "dependsOn": [
+        "typing_extensions==4.15.0"
+      ],
+      "ref": "pydantic_core==2.41.4"
+    },
+    {
+      "ref": "pyparsing==3.3.2"
+    },
+    {
+      "dependsOn": [
+        "Pygments==2.20.0",
+        "attrs==26.1.0",
+        "colorama==0.4.6",
+        "exceptiongroup==1.3.1",
+        "iniconfig==2.3.0",
+        "packaging==25.0",
+        "pluggy==1.6.0",
+        "requests==2.33.1",
+        "setuptools==65.5.0",
+        "tomli==2.4.1"
+      ],
+      "ref": "pytest==8.4.2"
+    },
+    {
+      "dependsOn": [
+        "six==1.17.0"
+      ],
+      "ref": "python-dateutil==2.9.0.post0"
+    },
+    {
+      "dependsOn": [
+        "click==8.3.0"
+      ],
+      "ref": "python-dotenv==1.1.1"
+    },
+    {
+      "dependsOn": [
+        "cryptography==47.0.0",
+        "ecdsa==0.19.2",
+        "pyasn1==0.6.3",
+        "pytest==8.4.2",
+        "rsa==4.9.1"
+      ],
+      "ref": "python-jose==3.5.0"
+    },
+    {
+      "ref": "python-multipart==0.0.20"
+    },
+    {
+      "dependsOn": [
+        "PyJWT==2.12.1",
+        "async-timeout==5.0.1",
+        "cryptography==47.0.0",
+        "requests==2.33.1"
+      ],
+      "ref": "redis==7.0.0"
+    },
+    {
+      "dependsOn": [
+        "attrs==26.1.0",
+        "rpds-py==0.30.0",
+        "typing_extensions==4.15.0"
+      ],
+      "ref": "referencing==0.37.0"
+    },
+    {
+      "dependsOn": [
+        "certifi==2026.4.22",
+        "chardet==5.2.0",
+        "charset-normalizer==3.4.7",
+        "idna==3.11",
+        "urllib3==2.6.3"
+      ],
+      "ref": "requests==2.33.1"
+    },
+    {
+      "dependsOn": [
+        "six==1.17.0"
+      ],
+      "ref": "rfc3339-validator==0.1.4"
+    },
+    {
+      "ref": "rfc3986-validator==0.1.1"
+    },
+    {
+      "dependsOn": [
+        "lark==1.3.1",
+        "pytest==8.4.2"
+      ],
+      "ref": "rfc3987-syntax==1.1.0"
+    },
+    {
+      "dependsOn": [
+        "Pygments==2.20.0",
+        "markdown-it-py==4.2.0"
+      ],
+      "ref": "rich==15.0.0"
+    },
+    {
+      "ref": "rpds-py==0.30.0"
+    },
+    {
+      "dependsOn": [
+        "pyasn1==0.6.3"
+      ],
+      "ref": "rsa==4.9.1"
+    },
+    {
+      "dependsOn": [
+        "botocore==1.43.5"
+      ],
+      "ref": "s3transfer==0.17.0"
+    },
+    {
+      "dependsOn": [
+        "filelock==3.29.0",
+        "pip==26.1.1",
+        "pytest==8.4.2",
+        "tomli==2.4.1",
+        "tomli_w==1.2.0"
+      ],
+      "ref": "setuptools==65.5.0"
+    },
+    {
+      "ref": "six==1.17.0"
+    },
+    {
+      "ref": "sniffio==1.3.1"
+    },
+    {
+      "ref": "sortedcontainers==2.4.0"
+    },
+    {
+      "dependsOn": [
+        "anyio==4.11.0",
+        "httpx==0.28.1",
+        "python-multipart==0.0.20",
+        "typing_extensions==4.15.0"
+      ],
+      "ref": "starlette==0.48.0"
+    },
+    {
+      "dependsOn": [
+        "typing_extensions==4.15.0"
+      ],
+      "ref": "structlog==25.5.0"
+    },
+    {
+      "ref": "tomli==2.4.1"
+    },
+    {
+      "ref": "tomli_w==1.2.0"
+    },
+    {
+      "dependsOn": [
+        "typing_extensions==4.15.0"
+      ],
+      "ref": "typing-inspection==0.4.2"
+    },
+    {
+      "ref": "typing_extensions==4.15.0"
+    },
+    {
+      "ref": "tzdata==2025.2"
+    },
+    {
+      "ref": "uri-template==1.3.0"
+    },
+    {
+      "ref": "urllib3==2.6.3"
+    },
+    {
+      "dependsOn": [
+        "click==8.3.0",
+        "colorama==0.4.6",
+        "h11==0.16.0",
+        "python-dotenv==1.1.1",
+        "typing_extensions==4.15.0",
+        "websockets==16.0"
+      ],
+      "ref": "uvicorn==0.38.0"
+    },
+    {
+      "ref": "vine==5.1.0"
+    },
+    {
+      "ref": "wcwidth==0.2.14"
+    },
+    {
+      "ref": "webcolors==25.10.0"
+    },
+    {
+      "ref": "websockets==16.0"
     }
   ],
   "metadata": {
-    "timestamp": "2026-05-11T00:55:27.456759+00:00",
+    "timestamp": "2026-05-11T02:32:57.529038+00:00",
     "tools": {
       "components": [
         {
@@ -1786,51 +5864,9 @@
           "version": "11.7.0"
         }
       ]
-    },
-    "supplier": {
-      "name": "SSAFY S14P31S304"
-    },
-    "component": {
-      "type": "application",
-      "bom-ref": "pkg:generic/caredio-fast-api@31d8a4a7d0ba66fd1171a390fa68e375a18c3b69",
-      "name": "caredio-fast-api",
-      "version": "31d8a4a7d0ba66fd1171a390fa68e375a18c3b69",
-      "purl": "pkg:generic/caredio-fast-api@31d8a4a7d0ba66fd1171a390fa68e375a18c3b69",
-      "supplier": {
-        "name": "SSAFY S14P31S304"
-      },
-      "licenses": [
-        {
-          "license": {
-            "name": "Proprietary / Internal"
-          }
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://lab.ssafy.com/s14-final/S14P31S304"
-        }
-      ],
-      "properties": [
-        {
-          "name": "caredio:source-path",
-          "value": "fast_api/"
-        }
-      ]
-    },
-    "properties": [
-      {
-        "name": "caredio:post-processed",
-        "value": "true"
-      },
-      {
-        "name": "caredio:post-processing-note",
-        "value": "Pinned requirement versions, top-level component metadata, and package license fields were added after initial cyclonedx-py generation because the local virtualenv launcher is currently broken."
-      }
-    ]
+    }
   },
-  "serialNumber": "urn:uuid:93c73f9d-0f5b-4b7f-aa39-c9b415bfb3ab",
+  "serialNumber": "urn:uuid:c366f84c-ce3f-430f-9d59-0f66d74eaffa",
   "version": 1,
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
