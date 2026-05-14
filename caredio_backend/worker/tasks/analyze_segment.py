@@ -113,16 +113,19 @@ def analyze_segment(session_id: str, batch_id: int):
         return
 
     # 1. check_new_signals이 저장한 window 스냅샷 로드 (prefork 환경에서 window가 밀려도 안전)
+    # 주의: 스냅샷은 모든 단계가 성공적으로 끝난 뒤에만 삭제한다 (중간 실패 시 재시도 가능하도록).
+    # TTL(check_new_signals 측에서 1h) 로 좀비 스냅샷이 영구 잔존하는 것은 방지된다.
     snapshot_key = f"{BATCH_WINDOW_KEY_PREFIX}{batch_id}"
     snapshot_bytes = redis_signal.get(snapshot_key)
     if not snapshot_bytes:
         celery_step("batch_window_missing", task_name=TASK_NAME, level="warning", session_id=session_id, batch_id=batch_id)
         return
     window_raw = pickle.loads(snapshot_bytes)
-    redis_signal.delete(snapshot_key)
 
     if len(window_raw) < max_count:
+        # 비정상 스냅샷: 재시도해도 동일 결과이므로 즉시 삭제하여 같은 batch_id 재시도 루프 방지
         celery_step("window_not_full", task_name=TASK_NAME, level="warning", session_id=session_id, batch_id=batch_id, window_len=len(window_raw))
+        redis_signal.delete(snapshot_key)
         return
 
     segments = [pickle.loads(raw) for raw in window_raw]
@@ -143,6 +146,8 @@ def analyze_segment(session_id: str, batch_id: int):
             record_session = db.query(RecordSession).filter(RecordSession.id == int(session_id)).first()
             if not record_session:
                 celery_step("analyze_session_missing", task_name=TASK_NAME, level="error", session_id=session_id, signal_id=signal_ids[0], batch_id=batch_id)
+                # 세션 자체가 없는 orphan batch → 스냅샷 정리
+                redis_signal.delete(snapshot_key)
                 return
             source_fs = record_session.fs
         finally:
@@ -226,6 +231,10 @@ def analyze_segment(session_id: str, batch_id: int):
         }))
 
         celery_step("analyze_complete", task_name=TASK_NAME, session_id=session_id, batch_id=batch_id, n_signals=len(signal_ids), n_peaks=result.n_cleaned, hrv_keys=list(result.hrv.keys()))
+
+        # ── 모든 단계 성공 후 스냅샷 삭제 ───────────────────────────────
+        # 중간 실패 시에는 스냅샷이 남아 재시도 가능. (TTL 로 영구 잔존 방지)
+        redis_signal.delete(snapshot_key)
     except SoftTimeLimitExceeded:
         _handle_soft_limit(session_id, "analyze_segment")
         raise
