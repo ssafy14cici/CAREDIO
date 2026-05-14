@@ -16,6 +16,7 @@ import pickle
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Optional
 
 import numpy as np
 
@@ -98,6 +99,29 @@ def _is_already_processed(batch_id: int) -> bool:
         db.close()
 
 
+def _cleanup_orphan_nfs_file(file_path: Optional[str], batch_id: int) -> None:
+    """NFS 에 쓴 cleaned 파일이 DB 의 Preprocessing.file_path 와 매칭되지 않으면
+    orphan 으로 간주하고 best-effort 삭제.
+
+    Preprocessing.file_path 가 이 파일을 참조 중이면 retry 가 재사용할 수 있으므로 보존한다.
+    cleanup 실패는 warning 로그만 남기고 silent — 별도 GC 가 결국 처리하도록 위임.
+    """
+    if not file_path:
+        return
+    try:
+        db = SessionLocal()
+        try:
+            prep = get_preprocessing(db, batch_id)
+            if prep and prep.file_path == file_path:
+                return
+        finally:
+            db.close()
+        Path(file_path).unlink(missing_ok=True)
+        celery_step("nfs_orphan_cleaned", task_name=TASK_NAME, level="warning", batch_id=batch_id, file_path=file_path)
+    except Exception as ex:
+        celery_step("nfs_orphan_cleanup_failed", task_name=TASK_NAME, level="warning", batch_id=batch_id, file_path=file_path, error=str(ex))
+
+
 @celery_app.task(name="worker.tasks.analyze_segment")
 @task_audit_log(task_name=TASK_NAME)
 def analyze_segment(session_id: str, batch_id: int):
@@ -137,6 +161,7 @@ def analyze_segment(session_id: str, batch_id: int):
 
     celery_step("analyze_window_loaded", task_name=TASK_NAME, session_id=session_id, n_segments=len(segments), merged_samples=int(merged.size))
 
+    file_path: Optional[str] = None  # NFS orphan cleanup 추적용
     try:
         # ── Phase 1: 짧은 DB 세션 - fs 조회만 ────────────────────────────
         # signal이 존재하면 session은 FK 무결성상 반드시 존재해야 함.
@@ -236,7 +261,11 @@ def analyze_segment(session_id: str, batch_id: int):
         # 중간 실패 시에는 스냅샷이 남아 재시도 가능. (TTL 로 영구 잔존 방지)
         redis_signal.delete(snapshot_key)
     except SoftTimeLimitExceeded:
+        _cleanup_orphan_nfs_file(file_path, batch_id)
         _handle_soft_limit(session_id, "analyze_segment")
+        raise
+    except Exception:
+        _cleanup_orphan_nfs_file(file_path, batch_id)
         raise
     else:
         reset_soft_limit_fail(session_id)
