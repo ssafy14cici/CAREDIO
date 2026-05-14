@@ -64,6 +64,21 @@ def release_session_complete_lock(session_id: int | str) -> None:
     redis_buffer.delete(f"{SESSION_COMPLETE_LOCK_PREFIX}{session_id}")
 
 
+# ── finalize_analysis 멱등성 마커 ───────────────────────────────
+# 동일한 sliding window(가장 새로운 batch_id 로 식별)에 대해 finalize 가
+# 중복 트리거되는 것을 방지한다. analyze_segment 재시도로 인한 PredictResult
+# 중복 생성 방지가 목적.
+
+FINALIZE_DONE_PREFIX = "finalize_done:"
+FINALIZE_DONE_TTL    = 86400  # 1일 (sliding window 가 충분히 지나간 뒤 자동 정리)
+
+
+def mark_finalize_done(session_id: int | str, newest_batch_id: int) -> bool:
+    """SET NX. 처음 마킹 시 True, 이미 처리된 window 면 False."""
+    key = f"{FINALIZE_DONE_PREFIX}{session_id}:{newest_batch_id}"
+    return bool(redis_buffer.set(key, "1", nx=True, ex=FINALIZE_DONE_TTL))
+
+
 # ── DB Config 로딩 (worker 시작 시 1회 캐싱) ────────────────────
 
 _config_cache: Config | None = None

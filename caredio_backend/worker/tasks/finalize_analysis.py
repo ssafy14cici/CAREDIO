@@ -10,6 +10,7 @@ from worker.celery_app import celery_app
 from worker.task_common import (
     get_config,
     increment_soft_limit_fail, reset_soft_limit_fail, SOFT_LIMIT_MAX_CONSECUTIVE,
+    mark_finalize_done,
 )
 from worker.pipeline.feature import get_features, pop_feature
 from packages.db.session import SessionLocal
@@ -71,6 +72,19 @@ def _finalize_analysis_inner(session_id: str):
     window_raw = features_raw[:config.redis_features_max_count]
     feature_items = [pickle.loads(raw) for raw in window_raw]
     feature_ids = [item["batch_id"] for item in feature_items]  # Feature.id = batch_id
+
+    # 1.5. 멱등성: 동일 sliding window (newest batch_id 기준) 이미 처리됐으면 skip
+    # analyze_segment 재시도로 인한 finalize 중복 트리거 시 PredictResult 중복 생성 방지.
+    newest_batch_id = feature_ids[-1]
+    if not mark_finalize_done(session_id, newest_batch_id):
+        celery_step(
+            "finalize_already_processed",
+            task_name=task_name,
+            level="warning",
+            session_id=session_id,
+            newest_batch_id=newest_batch_id,
+        )
+        return
 
     # 2. Rule-based preictal score from HR rise estimated by MeanNN.
     hr_rise = score_hr_rise(feature_items)
