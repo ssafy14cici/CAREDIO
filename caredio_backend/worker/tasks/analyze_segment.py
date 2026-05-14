@@ -134,20 +134,24 @@ def analyze_segment(session_id: str, batch_id: int):
 
     celery_step("analyze_window_loaded", task_name=TASK_NAME, session_id=session_id, n_segments=len(segments), merged_samples=int(merged.size))
 
-    db = SessionLocal()
     try:
-        import neurokit2 as nk
-
-
-        # 3. fs ≠ TARGET_FS 인 경우 리샘플링 (병합 후, 전처리 전)
+        # ── Phase 1: 짧은 DB 세션 - fs 조회만 ────────────────────────────
         # signal이 존재하면 session은 FK 무결성상 반드시 존재해야 함.
         # 누락 = DB 손상 → silent fallback 시 잘못된 fs로 분석되어 결과 신뢰 불가
-        record_session = db.query(RecordSession).filter(RecordSession.id == int(session_id)).first()
-        if not record_session:
-            celery_step("analyze_session_missing", task_name=TASK_NAME, level="error", session_id=session_id, signal_id=signal_ids[0], batch_id=batch_id)
-            return
+        db = SessionLocal()
+        try:
+            record_session = db.query(RecordSession).filter(RecordSession.id == int(session_id)).first()
+            if not record_session:
+                celery_step("analyze_session_missing", task_name=TASK_NAME, level="error", session_id=session_id, signal_id=signal_ids[0], batch_id=batch_id)
+                return
+            source_fs = record_session.fs
+        finally:
+            db.close()
 
-        source_fs = record_session.fs
+        # ── Phase 2: CPU/NFS 작업 (DB 세션 미점유) ───────────────────────
+        import neurokit2 as nk
+
+        # 3. fs ≠ TARGET_FS 인 경우 리샘플링 (병합 후, 전처리 전)
         if source_fs != settings.TARGET_FS:
             merged = np.asarray(
                 nk.signal_resample(
@@ -167,29 +171,19 @@ def analyze_segment(session_id: str, batch_id: int):
             dtype=np.float64,
         )
 
-        # 4. 해시 + NFS 저장 + Preprocessing 'WAITING' (SDS-3.3.3)
+        # 5. 해시 + NFS 저장
         file_path = _save_cleaned_to_nfs(session_id, batch_id, cleaned)
         file_hash = compute_sha256_from_file(file_path)
+        processing_duration = round(time.perf_counter() - t0, 3)
 
-        get_or_create_preprocessing(db, batch_id)
-        update_preprocessing(
-            db, batch_id,
-            file_path=file_path,
-            hash=file_hash,
-            processing_duration=round(time.perf_counter() - t0, 3),
-            measured_at=datetime.now(timezone.utc),
-            status="WAITING",
-        )
-        celery_step("analyze_preprocessed", task_name=TASK_NAME, session_id=session_id, batch_id=batch_id, file_path=file_path, hash=file_hash[:12])
-
-        # 5. HRV 추출 — cleaned signal 그대로 ECGPipeline 에 투입
+        # 6. HRV 추출 — cleaned signal 그대로 ECGPipeline 에 투입
         pipeline = ECGPipeline(detector=NK2Detector("neurokit"), cleanup="neurokit")
         result = pipeline.run(cleaned, sampling_rate=settings.TARGET_FS, compute_hrv=True)
 
         if result.error:
             celery_step("analyze_hrv_partial", task_name=TASK_NAME, level="warning", session_id=session_id, batch_id=batch_id, error=result.error)
 
-        # Feature 'QUEUED' 저장 (SDS-3.3.4) — DONE 전이는 Redis_features 밀려나갈 때
+        # HRV 품질 점검 로그
         expected_hrv_features = list(pipeline._FEATURE_MAP.keys())
         null_hrv_features = [
             feature_name
@@ -204,12 +198,27 @@ def analyze_segment(session_id: str, batch_id: int):
         if null_hrv_features or missing_hrv_features:
             celery_step("analyze_hrv_feature_quality_issue", task_name=TASK_NAME, level="warning", session_id=session_id, batch_id=batch_id, n_signals=len(signal_ids), n_peaks_raw=result.n_raw, n_peaks_cleaned=result.n_cleaned, rr_count=max(result.n_cleaned - 1, 0), null_features=null_hrv_features, missing_features=missing_hrv_features, hrv_error=result.error or None)
 
-        create_feature(db, batch_id, features=result.hrv, status="QUEUED")
+        # ── Phase 3: 짧은 DB 세션 - 결과 저장 ─────────────────────────────
+        # SDS-3.3.3: Preprocessing 'WAITING' → SDS-3.3.4: Feature 'QUEUED' → Preprocessing 'DONE'
+        db = SessionLocal()
+        try:
+            get_or_create_preprocessing(db, batch_id)
+            update_preprocessing(
+                db, batch_id,
+                file_path=file_path,
+                hash=file_hash,
+                processing_duration=processing_duration,
+                measured_at=datetime.now(timezone.utc),
+                status="WAITING",
+            )
+            celery_step("analyze_preprocessed", task_name=TASK_NAME, session_id=session_id, batch_id=batch_id, file_path=file_path, hash=file_hash[:12])
 
-        # 6. HRV 완료 → Preprocessing 'DONE' (SDS-3.3.4)
-        update_preprocessing(db, batch_id, status="DONE")
+            create_feature(db, batch_id, features=result.hrv, status="QUEUED")
+            update_preprocessing(db, batch_id, status="DONE")
+        finally:
+            db.close()
 
-        # 7. Redis_features push
+        # ── Phase 4: Redis features push (DB 세션 미점유) ────────────────
         feature_len = push_feature(session_id, pickle.dumps({
             "batch_id": batch_id,
             "features": result.hrv,
@@ -222,8 +231,6 @@ def analyze_segment(session_id: str, batch_id: int):
         raise
     else:
         reset_soft_limit_fail(session_id)
-    finally:
-        db.close()
 
     # 신호 상태(DONE)는 check_new_signals에서 pop 시점에 관리
     # window trim/재트리거도 check_new_signals의 슬라이딩 pop이 담당
