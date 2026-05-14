@@ -29,6 +29,8 @@ from packages.db.crud.caredio import (
     get_or_create_preprocessing,
     update_preprocessing,
     create_feature,
+    get_preprocessing,
+    get_feature,
     get_patient_by_session,
     create_system_alert,
 )
@@ -80,12 +82,35 @@ def _handle_soft_limit(session_id: str, task_name: str) -> None:
             db.close()
 
 
+def _is_already_processed(batch_id: int) -> bool:
+    """이미 분석 완료된 batch인지 확인 (재시도 안전 가드).
+
+    Preprocessing.status == 'DONE' 이고 Feature 가 존재하면 완료된 것으로 본다.
+    """
+    db = SessionLocal()
+    try:
+        prep = get_preprocessing(db, batch_id)
+        if not prep or prep.status != "DONE":
+            return False
+        feat = get_feature(db, batch_id)
+        return feat is not None
+    finally:
+        db.close()
+
+
 @celery_app.task(name="worker.tasks.analyze_segment")
 @task_audit_log(task_name=TASK_NAME)
 def analyze_segment(session_id: str, batch_id: int):
     config = get_config()
     max_count = config.redis_signals_max_count
     celery_step("analyze_segment_start", task_name=TASK_NAME, session_id=session_id, batch_id=batch_id, window_max=max_count, preprocess_dir=settings.ECG_PREPROCESS_DIR)
+
+    # 0. 멱등성 가드: 이미 분석 완료된 batch면 즉시 종료 (재시도 안전)
+    if _is_already_processed(batch_id):
+        celery_step("analyze_already_processed", task_name=TASK_NAME, level="warning", session_id=session_id, batch_id=batch_id)
+        # snapshot 도 정리 (남아있다면)
+        redis_signal.delete(f"{BATCH_WINDOW_KEY_PREFIX}{batch_id}")
+        return
 
     # 1. check_new_signals이 저장한 window 스냅샷 로드 (prefork 환경에서 window가 밀려도 안전)
     snapshot_key = f"{BATCH_WINDOW_KEY_PREFIX}{batch_id}"
