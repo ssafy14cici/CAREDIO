@@ -2,6 +2,7 @@ from datetime import datetime, timezone
 from typing import Optional, Any
 
 from sqlalchemy.orm import Session
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from ..models.recording import RecordSession, Batch, Preprocessing, Signal, BatchSignal
 from ..models.analysis import Feature, PredictResult, PredictFeature
@@ -104,6 +105,14 @@ def get_or_create_preprocessing(db: Session, batch_id: int) -> Preprocessing:
     return create_preprocessing(db, batch_id)
 
 
+def get_preprocessing(db: Session, batch_id: int) -> Optional[Preprocessing]:
+    return db.query(Preprocessing).filter(Preprocessing.id == batch_id).first()
+
+
+def get_feature(db: Session, batch_id: int) -> Optional[Feature]:
+    return db.query(Feature).filter(Feature.id == batch_id).first()
+
+
 def get_preprocessing_by_session(db: Session, session_id: int) -> Optional[Preprocessing]:
     """세션의 현재 활성 batch 의 preprocessing 을 반환."""
     batch = (
@@ -128,8 +137,12 @@ def get_last_signal(db: Session, session_id: int) -> Optional[Signal]:
 
 
 def update_preprocessing(db: Session, batch_id: int, **kwargs) -> None:
-    db.query(Preprocessing).filter(Preprocessing.id == batch_id).update(kwargs)
-    db.commit()
+    try:
+        db.query(Preprocessing).filter(Preprocessing.id == batch_id).update(kwargs)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
 
 
 def create_feature(
@@ -138,14 +151,31 @@ def create_feature(
     features: dict[str, Any],
     status: str = "QUEUED",
 ) -> Feature:
-    """feature.id = batch.id (shared PK, 1:1)."""
-    obj = Feature(id=batch_id, features=features, status=status)
-    return _commit(db, obj)
+    """feature.id = batch.id (shared PK, 1:1). 재시도 안전을 위해 UPSERT."""
+    stmt = (
+        pg_insert(Feature)
+        .values(id=batch_id, features=features, status=status)
+        .on_conflict_do_update(
+            index_elements=[Feature.id],
+            set_={"features": features, "status": status},
+        )
+    )
+    try:
+        db.execute(stmt)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    return db.query(Feature).filter(Feature.id == batch_id).first()
 
 
 def update_feature_status(db: Session, feature_id: int, status: str) -> None:
-    db.query(Feature).filter(Feature.id == feature_id).update({"status": status})
-    db.commit()
+    try:
+        db.query(Feature).filter(Feature.id == feature_id).update({"status": status})
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
 
 
 def create_predict_result(
@@ -184,8 +214,12 @@ def create_predict_features(
         )
         for seq, fid in enumerate(feature_ids, start=1)
     ]
-    db.add_all(objs)
-    db.commit()
+    try:
+        db.add_all(objs)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
 
 
 def get_patient_by_session(db: Session, session_id: int) -> Optional[Patient]:
@@ -277,18 +311,22 @@ def mark_alert_read(db: Session, alert_id: int, doctor_id: int) -> Alert | None:
 def create_lost_signal(db: Session, batch_id: int, seq_no: int, session_id: int, segment_seconds: int = 10) -> Signal:
     """누락 seq_no에 대한 LOST placeholder Signal + BatchSignal 생성."""
     obj = Signal(session_id=session_id, seq_no=seq_no, duration=segment_seconds, status="LOST")
-    db.add(obj)
-    db.flush()  # obj.id 확보
-    bs = BatchSignal(
-        signal_id=obj.id,
-        batch_id=batch_id,
-        seq_no=seq_no,
-        created_at=datetime.now(timezone.utc),
-    )
-    db.add(bs)
-    db.commit()
-    db.refresh(obj)
-    return obj
+    try:
+        db.add(obj)
+        db.flush()  # obj.id 확보
+        bs = BatchSignal(
+            signal_id=obj.id,
+            batch_id=batch_id,
+            seq_no=seq_no,
+            created_at=datetime.now(timezone.utc),
+        )
+        db.add(bs)
+        db.commit()
+        db.refresh(obj)
+        return obj
+    except Exception:
+        db.rollback()
+        raise
 
 
 def bulk_create_lost_signals(
@@ -302,13 +340,17 @@ def bulk_create_lost_signals(
         Signal(session_id=session_id, seq_no=seq, duration=segment_seconds, status="LOST")
         for seq in seq_nos
     ]
-    db.add_all(signals)
-    db.flush()  # signal id 일괄 확보
-    db.add_all([
-        BatchSignal(signal_id=s.id, batch_id=batch_id, seq_no=s.seq_no, created_at=now)
-        for s in signals
-    ])
-    db.commit()
+    try:
+        db.add_all(signals)
+        db.flush()  # signal id 일괄 확보
+        db.add_all([
+            BatchSignal(signal_id=s.id, batch_id=batch_id, seq_no=s.seq_no, created_at=now)
+            for s in signals
+        ])
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
 
 
 
@@ -318,30 +360,46 @@ def bulk_create_batch_signals(db: Session, batch_id: int, signals: list[dict]) -
     signals: [{"signal_id": int, "seq_no": int}, ...]
     """
     now = datetime.now(timezone.utc)
-    db.add_all([
-        BatchSignal(signal_id=s["signal_id"], batch_id=batch_id, seq_no=s["seq_no"], created_at=now)
-        for s in signals
-    ])
-    db.commit()
+    try:
+        db.add_all([
+            BatchSignal(signal_id=s["signal_id"], batch_id=batch_id, seq_no=s["seq_no"], created_at=now)
+            for s in signals
+        ])
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
 
 
 def update_signal_status(db: Session, signal_id: int, status: str) -> None:
-    db.query(Signal).filter(Signal.id == signal_id).update({"status": status})
-    db.commit()
+    try:
+        db.query(Signal).filter(Signal.id == signal_id).update({"status": status})
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
 
 
 def bulk_update_signal_status(db: Session, signal_ids: list[int], status: str) -> None:
     if not signal_ids:
         return
-    db.query(Signal).filter(Signal.id.in_(signal_ids)).update({"status": status}, synchronize_session=False)
-    db.commit()
+    try:
+        db.query(Signal).filter(Signal.id.in_(signal_ids)).update({"status": status}, synchronize_session=False)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
 
 
 def bulk_update_feature_status(db: Session, feature_ids: list[int], status: str) -> None:
     if not feature_ids:
         return
-    db.query(Feature).filter(Feature.id.in_(feature_ids)).update({"status": status}, synchronize_session=False)
-    db.commit()
+    try:
+        db.query(Feature).filter(Feature.id.in_(feature_ids)).update({"status": status}, synchronize_session=False)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
 
 
 def create_signal_with_batch(
