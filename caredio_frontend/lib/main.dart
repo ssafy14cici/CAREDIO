@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:caredio_frontend/shared/dio/interceptor.dart';
 import 'package:local_notifier/local_notifier.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:caredio_frontend/core/deeplink/deeplink_service.dart';
 import 'package:caredio_frontend/features/auth/auth_service.dart';
@@ -17,6 +18,48 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   if (Platform.isWindows) {
+    Future<void> startPdfServer() async {
+      final server = await HttpServer.bind(InternetAddress.anyIPv4, 8080);
+
+      print('PDF 서버 실행');
+
+      await for (HttpRequest request in server) {
+        final bytes = await request.fold<List<int>>(
+          [],
+          (prev, element) => prev..addAll(element),
+        );
+
+        /// 헤더에서 파일명 받기
+        final rawName = request.headers.value('x-file-name') ?? 'received.pdf';
+
+        final fileName = Uri.decodeComponent(rawName);
+
+        final dir = await getApplicationDocumentsDirectory();
+
+        final file = File('${dir.path}/$fileName');
+
+        await file.writeAsBytes(bytes);
+
+        print('PDF 저장 완료: ${file.path}');
+
+        /// 윈도우 알림 표시
+        final notification = LocalNotification(
+          title: '$fileName 저장 완료',
+          body: '저장 위치 : ${file.path}',
+        );
+
+        notification.onClickAction = (notificationId) async {
+          await Process.run('explorer.exe', ['/select,', dir.path]);
+        };
+
+        await notification.show();
+
+        request.response.statusCode = 200;
+        await request.response.close();
+      }
+    }
+
+    startPdfServer();
     await localNotifier.setup(
       appName: 'Caredio',
       shortcutPolicy: ShortcutPolicy.requireCreate,

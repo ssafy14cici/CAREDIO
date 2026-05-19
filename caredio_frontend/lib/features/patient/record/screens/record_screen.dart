@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:caredio_frontend/features/patient/layout/AppPageLayout.dart';
 import 'package:caredio_frontend/features/patient/record/models/diary_model.dart';
 import 'package:caredio_frontend/features/patient/record/widgets/record_date_picker.dart';
@@ -12,6 +14,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'dart:convert';
 import 'dart:developer' as dev;
+import 'package:path_provider/path_provider.dart';
 
 class RecordScreen extends StatefulWidget {
   const RecordScreen({super.key});
@@ -272,7 +275,41 @@ class _RecordScreenState extends State<RecordScreen> {
         ),
       );
 
-      await Printing.layoutPdf(onLayout: (format) async => pdf.save());
+      final bytes = await pdf.save();
+
+      /// 휴대폰 저장
+      final dir = await getApplicationDocumentsDirectory();
+
+      final fileName = 'report_${DateTime.now().millisecondsSinceEpoch}.pdf';
+
+      final file = File('${dir.path}/$fileName');
+
+      await file.writeAsBytes(bytes);
+
+      /// Windows 전송
+
+      try {
+        final responses = await dio.get('/api/v1/auth/me');
+
+        final patientName = responses.data['username'];
+
+        final fileName = '${patientName}_${year}년_${month}월_레포트.pdf';
+
+        await dio.post(
+          'http://192.168.30.157:8080',
+          data: Stream.fromIterable([bytes]),
+          options: Options(
+            headers: {
+              'Content-Type': 'application/pdf',
+              'X-File-Name': Uri.encodeComponent(fileName),
+            },
+          ),
+        );
+
+        dev.log('전송 완료');
+      } catch (e) {
+        dev.log('전송 실패: $e');
+      }
     } catch (e) {
       debugPrint('PDF 생성 중 오류 발생: $e');
     } finally {
