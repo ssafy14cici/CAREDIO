@@ -10,6 +10,7 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:caredio_frontend/shared/dio/dio_client.dart';
 import 'package:file_picker/file_picker.dart';
+import 'dart:async';
 
 class CsvUploadScreen extends StatefulWidget {
   const CsvUploadScreen({super.key});
@@ -26,6 +27,7 @@ class _CsvUploadScreenState extends State<CsvUploadScreen> {
   bool _isPickingFile = false;
   String remainingTimeText = "계산 중..."; // 남은 시간 텍스트
   DateTime? startTime; // 시작 시간 기록용
+  Timer? _sessionPollingTimer;
 
   List<EcgData> myChartData = [];
   // 1. 파일 선택 로직 (업로드 하지 않음)
@@ -238,6 +240,48 @@ class _CsvUploadScreenState extends State<CsvUploadScreen> {
     }
 
     throw Exception('이전 세션 종료가 지연되고 있습니다.\n잠시 후 다시 시도해주세요.');
+  }
+
+  void _startSessionPolling() {
+    _sessionPollingTimer?.cancel();
+
+    _sessionPollingTimer = Timer.periodic(const Duration(seconds: 2), (
+      _,
+    ) async {
+      if (isStarted) return;
+
+      try {
+        final response = await dio.get('/api/v1/session/current');
+        final data = response.data['data'];
+
+        if (!mounted) return;
+
+        if (data == null) {
+          print('세션 없음');
+          setState(() {
+            remainingTimeText = '세션 없음';
+            uploadProgress = 0.0;
+          });
+          return;
+        }
+
+        print('현재 세션 있음: ${data['session_id']}');
+      } catch (e) {
+        print('polling error: $e');
+      }
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _startSessionPolling();
+  }
+
+  @override
+  void dispose() {
+    _sessionPollingTimer?.cancel();
+    super.dispose();
   }
 
   @override
