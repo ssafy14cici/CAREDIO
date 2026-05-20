@@ -39,6 +39,7 @@ from packages.schemas.assignments.patient_assignment import PatientAssignmentReq
 DOCTOR_USER = AuthUser(sub="doctor-keycloak-uuid", username="doctor", email="doctor@example.com", roles=["doctor"], client_id="oceansbio-windows")
 
 
+# assign_patient 엔드포인트가 공통 access_log 데코레이터를 사용하는 테스트
 def test_assignment_create_uses_common_access_log():
     doctor = SimpleNamespace(id=3, name="doctor-name")
     patient = SimpleNamespace(id=12, name="patient-name", doctor_id=None)
@@ -54,6 +55,7 @@ def test_assignment_create_uses_common_access_log():
     assert mock_audit.call_args.kwargs["keycloak_id"] == DOCTOR_USER.sub
 
 
+# audit 조회 엔드포인트가 공통 access_log 데코레이터를 사용하는 테스트
 def test_audit_list_uses_common_access_log():
     query = MagicMock()
     query.filter.return_value = query
@@ -71,6 +73,7 @@ def test_audit_list_uses_common_access_log():
     assert mock_audit.call_args.kwargs["task_name"] == "audit.list"
 
 
+# Audit DB insert 실패 시 API 응답에 영향 없는 테스트
 def test_access_log_does_not_fail_request_when_audit_db_insert_fails():
     @access_log(task_name="test.audit_down")
     def endpoint():
@@ -82,6 +85,7 @@ def test_access_log_does_not_fail_request_when_audit_db_insert_fails():
     assert response == {"status": "success"}
 
 
+# access_log가 request 객체를 input에서 제외하는 테스트
 def test_access_log_excludes_request_object_from_input():
     class User:
         sub = "user-1"
@@ -99,6 +103,7 @@ def test_access_log_excludes_request_object_from_input():
     assert mock_audit.call_args.kwargs["session_id"] == 123
 
 
+# success_to_audit=False 설정 시 성공 audit을 건너뛰고 실패 audit만 기록하는 테스트
 def test_access_log_can_skip_success_audit_but_keep_failure_audit():
     @access_log(task_name="test.skip_success", success_to_audit=False)
     def success_endpoint():

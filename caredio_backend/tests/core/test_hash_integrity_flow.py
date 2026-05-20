@@ -9,7 +9,7 @@ import pytest
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
 
-from packages.core.exceptions import FileNotFoundIntegrityError
+from packages.core.storage import FileNotFoundIntegrityError
 from packages.core.hash_util import compute_sha256_from_file, verify_hash_bytes, verify_hash_file
 from packages.core.integrity import compute_and_verify_on_upload, verify_file_hash_or_raise, verify_on_read
 from packages.db.crud.s3_migration import migrate_file_to_s3
@@ -21,7 +21,7 @@ def _workspace_temp_file(filename: str) -> Path:
     return base_dir / f"{uuid.uuid4().hex}_{filename}"
 
 
-# 업로드 해시 검증이 서버에서 계산한 원본 bytes 해시를 반환하는지 확인합니다.
+# 업로드 시 서버가 계산한 raw bytes SHA-256 해시를 사용하는 테스트
 def test_client_upload_hash_uses_server_computed_raw_bytes_hash():
     raw_bytes = b"0.12,0.34\n0.56,0.78\n"
     expected_hash = hashlib.sha256(raw_bytes).hexdigest()
@@ -35,7 +35,6 @@ def test_client_upload_hash_uses_server_computed_raw_bytes_hash():
     assert computed_hash == expected_hash
 
 
-# 업로드 해시 검증이 대문자와 앞뒤 공백이 있는 해시를 거부하는지 확인합니다.
 @pytest.mark.parametrize(
     "hash_formatter",
     [
@@ -43,6 +42,7 @@ def test_client_upload_hash_uses_server_computed_raw_bytes_hash():
         lambda value: f"  {value}\n",
     ],
 )
+# 정규화 가능한 해시 포맷(대문자, 공백)을 허용하는 테스트
 def test_client_upload_hash_accepts_normalizable_hash_format(hash_formatter):
     raw_bytes = b"0.12,0.34\n0.56,0.78\n"
     canonical_hash = hashlib.sha256(raw_bytes).hexdigest()
@@ -62,7 +62,7 @@ def test_client_upload_hash_accepts_normalizable_hash_format(hash_formatter):
     assert kwargs["sha256"] == canonical_hash[:12]
 
 
-# 공통 bytes 해시 비교 함수가 대문자 해시를 일치로 보지 않는지 확인합니다.
+# bytes 해시 검증이 대소문자를 구별하는 테스트
 def test_common_verify_hash_bytes_is_case_sensitive():
     raw_bytes = b"0.12,0.34\n0.56,0.78\n"
     expected_hash = hashlib.sha256(raw_bytes).hexdigest()
@@ -71,7 +71,7 @@ def test_common_verify_hash_bytes_is_case_sensitive():
     assert not verify_hash_bytes(expected_hash.upper(), raw_bytes)
 
 
-# 공통 파일 해시 비교 함수가 대문자 해시를 일치로 보지 않는지 확인합니다.
+# 파일 해시 검증이 대소문자를 구별하는 테스트
 def test_common_verify_hash_file_is_case_sensitive():
     raw_bytes = b"0.12,0.34\n0.56,0.78\n"
     file_path = _workspace_temp_file("raw.csv")
@@ -85,7 +85,7 @@ def test_common_verify_hash_file_is_case_sensitive():
         file_path.unlink(missing_ok=True)
 
 
-# 업로드 해시 검증이 형식은 맞지만 다른 해시를 거부하는지 확인합니다.
+# 불일치 해시를 거부하는 테스트
 def test_client_upload_hash_rejects_mismatched_hash():
     raw_bytes = b"0.12,0.34\n0.56,0.78\n"
 
@@ -97,7 +97,7 @@ def test_client_upload_hash_rejects_mismatched_hash():
         )
 
 
-# 업로드 해시 검증이 잘못된 SHA-256 형식을 로그로 남기고 거부하는지 확인합니다.
+# 유효하지 않은 해시 포맷을 거부하고 access_step을 기록하는 테스트
 def test_client_upload_hash_rejects_invalid_hash_format_and_logs_access_step():
     raw_bytes = b"0.12,0.34\n0.56,0.78\n"
 
@@ -119,7 +119,7 @@ def test_client_upload_hash_rejects_invalid_hash_format_and_logs_access_step():
     assert kwargs["actual_len"] == 64
 
 
-# 업로드 해시 불일치 로그에 구분 가능한 마스킹 해시 필드가 포함되는지 확인합니다.
+# 해시 불일치 시 access_step에 명확한 필드를 기록하는 테스트
 def test_client_upload_hash_mismatch_logs_access_step_with_unambiguous_fields():
     raw_bytes = b"0.12,0.34\n0.56,0.78\n"
 
@@ -146,7 +146,7 @@ def test_client_upload_hash_mismatch_logs_access_step_with_unambiguous_fields():
     assert kwargs["actual_len"] == 64
 
 
-# 전처리 해시 생성이 저장된 NPY 파일 bytes를 기준으로 수행되는지 확인합니다.
+# 전처리된 npy 파일 해시가 저장된 파일 해시와 일치하는 테스트
 def test_preprocessed_hash_should_match_saved_npy_file_hash():
     cleaned = np.asarray([0.12, 0.34, 0.56, 0.78], dtype=np.float64)
     file_path = _workspace_temp_file("1.npy")
@@ -161,7 +161,7 @@ def test_preprocessed_hash_should_match_saved_npy_file_hash():
     assert current_analyze_segment_hash == saved_file_hash
 
 
-# 파일 해시 검증이 저장된 파일 해시와 일치할 때 성공 로그를 남기는지 확인합니다.
+# 파일 해시 검증 성공 시 access_step을 기록하는 테스트
 def test_verify_file_hash_or_raise_logs_success_access_step():
     cleaned = np.asarray([0.12, 0.34, 0.56, 0.78], dtype=np.float64)
     file_path = _workspace_temp_file("1.npy")
@@ -190,7 +190,7 @@ def test_verify_file_hash_or_raise_logs_success_access_step():
     assert kwargs["sha256"] == expected_hash[:12]
 
 
-# 파일 해시 검증이 불일치 해시를 거부하기 전에 실패 로그를 남기는지 확인합니다.
+# 파일 해시 검증 실패 시 access_step을 기록하는 테스트
 def test_verify_file_hash_or_raise_logs_failure_access_step():
     cleaned = np.asarray([0.12, 0.34, 0.56, 0.78], dtype=np.float64)
     file_path = _workspace_temp_file("1.npy")
@@ -221,7 +221,7 @@ def test_verify_file_hash_or_raise_logs_failure_access_step():
     assert kwargs["actual_len"] == 64
 
 
-# 파일 해시 검증이 대문자 해시를 잘못된 형식으로 거부하는지 확인합니다.
+# 대문자 해시 포맷을 허용하는 테스트
 def test_verify_file_hash_or_raise_accepts_uppercase_hash_format():
     cleaned = np.asarray([0.12, 0.34, 0.56, 0.78], dtype=np.float64)
     file_path = _workspace_temp_file("1.npy")
@@ -249,7 +249,7 @@ def test_verify_file_hash_or_raise_accepts_uppercase_hash_format():
     assert kwargs["sha256"] == expected_hash[:12]
 
 
-# 읽기 해시 검증이 로컬 파일 해시와 일치할 때 파일 bytes를 반환하는지 확인합니다.
+# 읽기 시 해시가 일치하면 파일 bytes를 반환하는 테스트
 def test_verify_on_read_returns_file_bytes_when_hash_matches():
     raw_bytes = b"0.12,0.34\n0.56,0.78\n"
     file_path = _workspace_temp_file("raw.csv")
@@ -278,7 +278,7 @@ def test_verify_on_read_returns_file_bytes_when_hash_matches():
     assert kwargs["storage_type"] == "LOCAL"
 
 
-# 읽기 해시 검증이 불일치 파일 해시를 로그로 남기고 거부하는지 확인합니다.
+# 읽기 시 해시 불일치를 거부하는 테스트
 def test_verify_on_read_rejects_mismatched_file_hash():
     raw_bytes = b"0.12,0.34\n0.56,0.78\n"
     file_path = _workspace_temp_file("raw.csv")
@@ -307,7 +307,7 @@ def test_verify_on_read_rejects_mismatched_file_hash():
     assert kwargs["actual_len"] == 64
 
 
-# 읽기 해시 검증이 대문자 해시를 잘못된 형식으로 거부하는지 확인합니다.
+# 읽기 시 대문자 해시 포맷을 허용하는 테스트
 def test_verify_on_read_accepts_uppercase_hash_format():
     raw_bytes = b"0.12,0.34\n0.56,0.78\n"
     file_path = _workspace_temp_file("raw.csv")
@@ -333,7 +333,7 @@ def test_verify_on_read_accepts_uppercase_hash_format():
     assert kwargs["target"] == "raw_id=1"
 
 
-# 읽기 해시 검증이 잘못된 SHA-256 형식을 로그로 남기고 거부하는지 확인합니다.
+# 읽기 시 유효하지 않은 해시 포맷을 거부하고 access_step을 기록하는 테스트
 def test_verify_on_read_rejects_invalid_hash_format_and_logs_access_step():
     raw_bytes = b"0.12,0.34\n0.56,0.78\n"
     file_path = _workspace_temp_file("raw.csv")
@@ -361,7 +361,7 @@ def test_verify_on_read_rejects_invalid_hash_format_and_logs_access_step():
     assert kwargs["actual_len"] == 64
 
 
-# 읽기 대상 파일이 없을 때 스토리지 계층의 파일 없음 예외가 전파되는지 확인합니다.
+# 파일 없음 오류를 전파하는 테스트
 def test_verify_on_read_propagates_file_not_found_error():
     missing_path = _workspace_temp_file("missing.csv")
 
@@ -377,7 +377,7 @@ def test_verify_on_read_propagates_file_not_found_error():
     access_step_mock.assert_not_called()
 
 
-# S3 이관이 현재 전처리 저장 파일 해시를 정상적으로 허용하는지 확인합니다.
+# S3 이관 시 현재 전처리된 npy 파일 해시를 허용하는 테스트
 def test_s3_migration_should_accept_current_preprocessed_hash_for_saved_npy_file():
     cleaned = np.asarray([0.12, 0.34, 0.56, 0.78], dtype=np.float64)
     file_path = _workspace_temp_file("1.npy")
@@ -398,7 +398,7 @@ def test_s3_migration_should_accept_current_preprocessed_hash_for_saved_npy_file
         file_path.unlink(missing_ok=True)
 
 
-# S3 이관이 파일 해시 불일치 시 업로드와 삭제 전에 중단되는지 확인합니다.
+# S3 이관 시 해시 불일치면 업로드 없이 거부하는 테스트
 def test_s3_migration_rejects_mismatched_file_hash_without_uploading():
     cleaned = np.asarray([0.12, 0.34, 0.56, 0.78], dtype=np.float64)
     file_path = _workspace_temp_file("1.npy")
@@ -422,7 +422,7 @@ def test_s3_migration_rejects_mismatched_file_hash_without_uploading():
     delete_mock.assert_not_called()
 
 
-# S3 이관 성공 시 업로드와 로컬 파일 삭제가 수행되는지 확인합니다.
+# S3 업로드 후 DB 커밋 전까지 로컬 파일을 삭제하지 않는 테스트
 def test_s3_migration_uploads_without_deleting_local_file_before_db_commit():
     cleaned = np.asarray([0.12, 0.34, 0.56, 0.78], dtype=np.float64)
     file_path = _workspace_temp_file("1.npy")

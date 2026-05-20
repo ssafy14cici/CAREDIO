@@ -9,7 +9,14 @@ import structlog
 
 from packages.core.s3_client import get_s3_client
 from packages.core.config import settings
-from packages.core.exceptions import StorageTypeError, FileNotFoundIntegrityError
+class IntegrityError(Exception):
+    pass
+
+class FileNotFoundIntegrityError(IntegrityError):
+    pass
+
+class StorageTypeError(IntegrityError):
+    pass
 
 
 log = structlog.get_logger("storage")
@@ -198,33 +205,3 @@ def delete_local_file(file_path: str) -> None:
         raise
 
     log.debug("local_file_deleted", file_path=file_path)
-
-
-def delete_s3_file(s3_key: str) -> None:
-    """Delete a file from S3 or local S3 storage in dev."""
-    if _use_local_s3_storage():
-        path = _local_s3_path(s3_key)
-        if not path.exists():
-            log.info("s3_file_delete_skipped", storage_type="S3_LOCAL", reason="FILE_NOT_EXIST", s3_key=s3_key, file_path=str(path))
-            return
-        try:
-            path.unlink()
-        except OSError as ex:
-            log.exception("s3_file_delete_failed", storage_type="S3_LOCAL", reason="OS_ERROR", s3_key=s3_key, file_path=str(path), error=str(ex))
-            raise
-
-        log.info("s3_file_deleted", storage_type="S3_LOCAL", s3_key=s3_key, file_path=str(path))
-        return
-
-    """S3 파일 삭제"""
-    s3 = get_s3_client()
-    try:
-        s3.delete_object(
-            Bucket=settings.S3_BUCKET_NAME,
-            Key=s3_key,
-        )
-    except Exception as ex:
-        log.exception("s3_file_delete_failed", reason="S3_DELETE_ERROR", s3_key=s3_key, error=str(ex))
-        raise
-
-    log.info("s3_file_deleted", s3_key=s3_key)

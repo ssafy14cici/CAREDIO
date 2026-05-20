@@ -31,6 +31,7 @@ os.environ.setdefault("KEYCLOAK_AUDIENCE", "oceansbio-backend")
 from packages.core.auth_audit import AUTH_FAILED, record_auth_audit_event
 
 
+# 인증 실패 audit content가 FastAPI 공통 형식을 따르는 테스트
 def test_auth_audit_content_uses_common_fastapi_shape():
     request = SimpleNamespace(method="GET", url=SimpleNamespace(path="/api/v1/auth/me"), headers={"user-agent": "pytest", "X-Request-ID": "request-1"}, client=SimpleNamespace(host="127.0.0.1"), state=SimpleNamespace(request_id="request-1"))
 

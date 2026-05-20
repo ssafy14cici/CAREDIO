@@ -43,6 +43,7 @@ def _literal_set_from_assign(path: Path, name: str) -> set[str]:
     raise AssertionError(f"{name} not found in {path}")
 
 
+# S3 재시도가 TIMEOUT 상태를 대상으로 하지 않는 테스트
 def test_s3_retry_does_not_target_live_timeout_statuses():
     retry_statuses = _literal_set_from_assign(PROJECT_ROOT / "worker" / "tasks" / "retry_s3_migration.py", "MIGRATION_RECOVERY_STATUSES")
     stuck_statuses = _literal_set_from_assign(PROJECT_ROOT / "worker" / "tasks" / "auto_recovery.py", "STUCK_STATUSES")

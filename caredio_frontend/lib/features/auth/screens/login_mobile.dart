@@ -53,7 +53,7 @@ class _LoginMobileState extends State<LoginMobile> {
                           final codeChallenge = generateCodeChallenge(
                             codeVerifier,
                           );
-                          saveCodeVerifier(codeVerifier);
+                          await saveCodeVerifier(codeVerifier);
 
                           final authUri =
                               Uri.parse(

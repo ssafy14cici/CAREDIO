@@ -38,7 +38,6 @@ import pytest
 import structlog
 import structlog.testing
 
-# ── 프로젝트 경로 / 환경 변수 ─────────────────────────────────────────
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
@@ -79,7 +78,6 @@ from packages.core.audit.log_helper import get_today_log_filename
 from packages.db.models.recording import RecordSessionStatusEnum
 from packages.db.session import get_db
 
-# ── 상수 ──────────────────────────────────────────────────────────────
 DOCTOR = AuthUser(
     sub="doctor-keycloak-uuid-0001",
     username="doctor_test",
@@ -99,19 +97,15 @@ SESSION_ID = 42
 CSV_DATA = b"0.12,0.34\n0.56,0.78\n0.90,1.12"
 CSV_HASH = hashlib.sha256(CSV_DATA).hexdigest()
 
-# session.py에서 import한 이름 기준 패치 경로
 _SESSION_MOD = "fast_api.api.v1.endpoints.session"
-# s3_migration.py에서 import한 이름 기준 패치 경로
 _S3_MOD = "packages.db.crud.s3_migration"
 
 
-# ── 공용 헬퍼 ────────────────────────────────────────────────────────
 
 def _make_mock_db():
     db = MagicMock()
     db.__enter__ = lambda s: s
     db.__exit__ = MagicMock(return_value=False)
-    # default: no duplicate signals (send_record duplicate check returns None)
     db.query.return_value.filter.return_value.first.return_value = None
     return db
 
@@ -159,15 +153,12 @@ def _session_start_patches():
     ]
 
 
-# ═══════════════════════════════════════════════════════════════════════
-# [1] 정상 요청 audit 1건 기록 확인
-# ═══════════════════════════════════════════════════════════════════════
 
 class TestNormalRequestAudit:
     """정상 요청 시 Audit DB에 정확히 1건 INSERT 확인."""
 
+    # session.start 성공 시 Audit DB에 row가 정확히 1건 생성되는 테스트
     def test_session_start_creates_exactly_one_audit_row(self, client):
-        """POST /session/start 성공 → insert_audit_log 정확히 1번 호출."""
         mock_session, mock_batch, patches = _session_start_patches()
 
         with patch("packages.core.audit.audit_log.insert_audit_log") as mock_audit:
@@ -183,8 +174,8 @@ class TestNormalRequestAudit:
         assert mock_audit.call_count == 1, \
             f"audit row가 1건이어야 하는데 {mock_audit.call_count}건"
 
+    # session.start 성공 시 action이 session.start.success로 기록되는 테스트
     def test_session_start_audit_action_is_success(self, client):
-        """session.start.success action + task_name + service_name 기록."""
         mock_session, mock_batch, patches = _session_start_patches()
 
         with patch("packages.core.audit.audit_log.insert_audit_log") as mock_audit:
@@ -201,8 +192,8 @@ class TestNormalRequestAudit:
         assert kwargs["task_name"] == "session.start"
         assert kwargs["service_name"] == "fastapi-server"
 
+    # session.finish 성공 시 action이 session.finish.success로 기록되는 테스트
     def test_session_finish_audit_action_is_success(self, client):
-        """POST /session/finish 성공 → session.finish.success 기록."""
         mock_session = MagicMock()
         mock_session.id = SESSION_ID
         mock_session.patient_id = PATIENT_ID
@@ -225,15 +216,12 @@ class TestNormalRequestAudit:
         assert mock_audit.call_args.kwargs["action"] == "session.finish.success"
 
 
-# ═══════════════════════════════════════════════════════════════════════
-# [2] 에러/예외 audit 기록 확인
-# ═══════════════════════════════════════════════════════════════════════
 
 class TestErrorAudit:
     """에러 발생 시 action=*.failed + content.exception 기록 확인."""
 
+    # session.start 실패 시 failed audit row가 생성되는 테스트
     def test_session_start_error_creates_failed_audit_row(self, client):
-        """create_session이 HTTPException(500) → session.start.failed audit 생성."""
         err = HTTPException(status_code=500, detail="DB error for test")
         mock_patient = MagicMock()
         mock_patient.id = PATIENT_ID
@@ -253,8 +241,8 @@ class TestErrorAudit:
         assert kwargs["action"] == "session.start.failed"
         assert "exception" in kwargs["content"]
 
+    # 실패 audit content가 중첩 없는 flat 구조인 테스트
     def test_failed_audit_content_is_flat(self, client):
-        """실패 audit row content는 nested input/output 없는 flat 구조."""
         err = HTTPException(status_code=500, detail="flat test error")
         mock_patient = MagicMock()
         mock_patient.id = PATIENT_ID
@@ -274,8 +262,8 @@ class TestErrorAudit:
         assert "exception" in content,   "exception이 top-level에 있어야 함"
         assert "time_diff_ms" in content, "time_diff_ms가 top-level에 있어야 함"
 
+    # 실패 시에도 keycloak_id가 로그인 사용자의 sub로 기록되는 테스트
     def test_failed_audit_keycloak_id_preserved(self, client):
-        """실패 시에도 keycloak_id는 로그인한 사용자 sub로 기록."""
         err = HTTPException(status_code=500, detail="any error")
         mock_patient = MagicMock()
         mock_patient.id = PATIENT_ID
@@ -292,15 +280,12 @@ class TestErrorAudit:
         assert mock_audit.call_args.kwargs["keycloak_id"] == PATIENT.sub
 
 
-# ═══════════════════════════════════════════════════════════════════════
-# [3] Hash mismatch audit 기록 확인 (S3 migration step audit)
-# ═══════════════════════════════════════════════════════════════════════
 
 class TestHashMismatchAudit:
     """S3 이관 중 hash 불일치 → HASH_VERIFY failed audit row 확인."""
 
+    # 해시 불일치 시 HASH_VERIFY failed row가 1건 생성되는 테스트
     def test_hash_mismatch_creates_hash_verify_failed_row(self):
-        """hash 불일치 → action=s3.hash_verify.failed 1건."""
         from packages.db.crud.s3_migration import migrate_file_to_s3
 
         with tempfile.NamedTemporaryFile(suffix=".csv", delete=False) as f:
@@ -336,8 +321,8 @@ class TestHashMismatchAudit:
         assert "expected" in content
         assert "actual" in content
 
+    # 해시 불일치 audit row의 task_id가 전달한 workflow_id와 일치하는 테스트
     def test_hash_mismatch_workflow_id_matches(self):
-        """HASH_VERIFY failed row의 task_id = 전달한 workflow_id."""
         from packages.db.crud.s3_migration import migrate_file_to_s3
 
         with tempfile.NamedTemporaryFile(suffix=".csv", delete=False) as f:
@@ -362,11 +347,8 @@ class TestHashMismatchAudit:
 
         assert mock_audit.call_args.kwargs["task_id"] == wf_id
 
+    # 정상 S3 이관 시 HASH_VERIFY/S3_UPLOAD/LOCAL_DELETE 3개 step audit row가 생성되는 테스트
     def test_successful_migration_creates_three_step_rows(self):
-        """정상 이관 시 3 step (HASH_VERIFY, S3_UPLOAD, LOCAL_DELETE) audit 기록.
-
-        DB_UPDATE 단계는 migrate_session_to_s3 호출자가 db.commit() 후 별도 기록.
-        """
         from packages.db.crud.s3_migration import migrate_file_to_s3
 
         with tempfile.NamedTemporaryFile(suffix=".csv", delete=False) as f:
@@ -396,8 +378,8 @@ class TestHashMismatchAudit:
         assert "s3.upload.success" in actions
         assert "s3.local_delete.success" in actions
 
+    # 정상 S3 이관 시 모든 step이 동일한 workflow_id를 공유하는 테스트
     def test_all_steps_share_same_workflow_id(self):
-        """정상 이관 시 모든 step이 동일 workflow_id(task_id) 공유."""
         from packages.db.crud.s3_migration import migrate_file_to_s3
 
         with tempfile.NamedTemporaryFile(suffix=".csv", delete=False) as f:
@@ -425,8 +407,8 @@ class TestHashMismatchAudit:
         task_ids = {c.kwargs["task_id"] for c in mock_audit.call_args_list}
         assert task_ids == {wf_id}, "모든 step은 동일 workflow_id를 공유해야 함"
 
+    # S3 업로드 실패 시 upload.failed row와 reason이 기록되는 테스트
     def test_s3_upload_failure_creates_upload_failed_row(self):
-        """S3 업로드 실패 → s3.upload.failed + reason 기록."""
         from packages.db.crud.s3_migration import migrate_file_to_s3
 
         with tempfile.NamedTemporaryFile(suffix=".csv", delete=False) as f:
@@ -460,8 +442,8 @@ class TestHashMismatchAudit:
         assert content["step"] == "S3_UPLOAD"
         assert "S3 timeout" in content["reason"]
 
+    # step audit row의 content가 중첩 없는 flat 구조인 테스트
     def test_step_content_structure_is_flat(self):
-        """step audit row의 content는 flat (nested 없음): step, target_type, target_id, elapsed_ms."""
         from packages.db.crud.s3_migration import migrate_file_to_s3
 
         with tempfile.NamedTemporaryFile(suffix=".csv", delete=False) as f:
@@ -492,14 +474,10 @@ class TestHashMismatchAudit:
             assert "target_id" in content
             assert "elapsed_ms" in content
             assert isinstance(content["elapsed_ms"], float)
-            # nested 구조 없어야 함
             for v in content.values():
                 assert not isinstance(v, dict), f"중첩 dict 발견: {content}"
 
 
-# ═══════════════════════════════════════════════════════════════════════
-# [4] seq_no 중복 structlog 기록 확인
-# ═══════════════════════════════════════════════════════════════════════
 
 class TestSeqNoDuplicateLog:
     """seq_no 중복 수신 시 validation_failed / DUPLICATE_SEQ_NO structlog 기록.
@@ -508,8 +486,8 @@ class TestSeqNoDuplicateLog:
     structlog 파일 로그로 session_id + seq_no 추적 가능.
     """
 
+    # 중복 seq_no 수신 시 structlog에 validation_failed를 기록하는 테스트
     def test_duplicate_seq_no_logs_validation_failed(self, client):
-        """중복 seq_no → structlog validation_failed + DUPLICATE_SEQ_NO."""
         mock_session_obj = MagicMock()
         mock_session_obj.id = SESSION_ID
         mock_session_obj.patient_id = PATIENT_ID
@@ -521,7 +499,6 @@ class TestSeqNoDuplicateLog:
         mock_existing_signal = MagicMock()
         mock_existing_signal.id = 99
 
-        # Signal 중복 쿼리가 기존 신호를 반환하도록
         mock_db_inner = _make_mock_db()
         mock_db_inner.query.return_value.filter.return_value.first.return_value = mock_existing_signal
 
@@ -562,8 +539,8 @@ class TestSeqNoDuplicateLog:
         assert dup_logs[0]["seq_no"] == 3
         assert dup_logs[0]["session_id"] == SESSION_ID
 
+    # 중복 seq_no는 Audit DB에 저장되지 않는 테스트
     def test_duplicate_seq_no_does_not_create_audit_db_row(self, client):
-        """중복 seq_no는 audit DB에는 저장되지 않음 (send_record에 @access_log 없음)."""
         mock_session_obj = MagicMock()
         mock_session_obj.id = SESSION_ID
         mock_session_obj.status = RecordSessionStatusEnum.RECORDING.value
@@ -602,15 +579,12 @@ class TestSeqNoDuplicateLog:
             "send_record에 @access_log 없으므로 audit DB write 없어야 함"
 
 
-# ═══════════════════════════════════════════════════════════════════════
-# [5] LOST/DROPPED 상태 변경 로그 확인
-# ═══════════════════════════════════════════════════════════════════════
 
 class TestLostDroppedLog:
     """check_new_signals의 LOST/DROPPED 이벤트 structlog 기록 확인."""
 
+    # _handle_lost 호출 시 signal_lost 로그가 dropped_signal_ids와 함께 기록되는 테스트
     def test_signal_lost_event_logged(self):
-        """_handle_lost 호출 시 signal_lost 로그 + dropped_signal_ids 포함."""
         from worker.tasks.check_new_signals import _handle_lost
 
         dropped_ids = [77, 78]
@@ -639,8 +613,8 @@ class TestLostDroppedLog:
         assert lost_logs[0]["missing_seq_no"] == 5
         assert set(dropped_ids) == set(lost_logs[0]["dropped_signal_ids"])
 
+    # LOST 처리 시 window의 기존 신호 ID 전체를 DROPPED으로 업데이트하는 테스트
     def test_signal_dropped_calls_bulk_update(self):
-        """_handle_lost는 window의 기존 신호 ID 전체를 DROPPED으로 업데이트."""
         from worker.tasks.check_new_signals import _handle_lost
 
         signal_ids_in_window = [10, 11, 12]
@@ -665,8 +639,8 @@ class TestLostDroppedLog:
 
         mock_bulk.assert_called_once_with(mock_db, signal_ids_in_window, "DROPPED")
 
+    # _handle_delayed 호출 시 signal_delayed 로그가 session_id, signal_id, seq_no와 함께 기록되는 테스트
     def test_signal_delayed_event_logged(self):
-        """_handle_delayed 호출 시 signal_delayed 로그: session_id + signal_id + seq_no."""
         from worker.tasks.check_new_signals import _handle_delayed
 
         mock_db = _make_mock_db()
@@ -685,21 +659,17 @@ class TestLostDroppedLog:
         assert delayed_logs[0]["seq_no"] == 3
 
 
-# ═══════════════════════════════════════════════════════════════════════
-# [6] Auto-Recovery 시작 로그 확인 (gap 감지)
-# ═══════════════════════════════════════════════════════════════════════
 
 class TestAutoRecoveryStart:
     """순서 불일치(gap) 감지 시 seq_gap_detected 로그 확인."""
 
+    # seq_no 불연속 수신 시 seq_gap_detected를 기록하는 테스트
     def test_gap_detection_logs_seq_gap_detected(self):
-        """seq_no 불연속 수신 → seq_gap_detected: session_id, expected, got."""
         from worker.tasks.check_new_signals import _process_session
 
         config = MagicMock()
         config.redis_signals_max_count = 30
 
-        # last_seq=3 상태에서 seq_no=5 도착 → expected=4, got=5
         segment = {"signal_id": 1, "seq_no": 5, "data": b"", "start_at": "2026-05-07T12:00:00Z"}
         segment_raw = pickle.dumps(segment)
 
@@ -721,8 +691,8 @@ class TestAutoRecoveryStart:
         assert gap_logs[0]["expected"] == 4
         assert gap_logs[0]["got"] == 5
 
+    # gap 대기 중 매 tick마다 gap_waiting을 기록하는 테스트
     def test_gap_wait_logged_each_tick(self):
-        """gap 대기 중(아직 타임아웃 전) gap_waiting 로그 기록."""
         import time
         from worker.tasks.check_new_signals import _process_session
 
@@ -751,15 +721,12 @@ class TestAutoRecoveryStart:
         assert "elapsed_sec" in wait_logs[0]
 
 
-# ═══════════════════════════════════════════════════════════════════════
-# [7] Auto-Recovery 완료 로그 확인 (gap 복구)
-# ═══════════════════════════════════════════════════════════════════════
 
 class TestAutoRecoveryComplete:
     """기다리던 신호 도착 시 gap 해소 + 정상 처리 확인."""
 
+    # gap이 해소되면 gap_waiting 없이 segment_to_window가 기록되는 테스트
     def test_gap_resolved_no_waiting_log(self):
-        """기다리던 seq_no 도착 → gap_waiting 없고 segment_to_window 기록."""
         import time
         from worker.tasks.check_new_signals import _process_session
 
@@ -802,15 +769,14 @@ class TestAutoRecoveryComplete:
         assert window_logs[0]["session_id"] == "42"
         assert window_logs[0]["seq_no"] == expected_seq
 
+    # gap 타임아웃 시 signal_lost 처리가 트리거되는 테스트
     def test_gap_timeout_triggers_signal_lost(self):
-        """gap 타임아웃(2초 초과) → signal_lost 처리."""
         import time
         from worker.tasks.check_new_signals import _process_session, GAP_TIMEOUT_SEC
 
         config = MagicMock()
         config.redis_signals_max_count = 30
 
-        # wait_since를 충분히 과거로 설정
         gap_info = pickle.dumps({
             "expected_seq": 4,
             "wait_since": time.time() - (GAP_TIMEOUT_SEC + 1),
@@ -840,21 +806,18 @@ class TestAutoRecoveryComplete:
         assert lost_logs[0]["missing_seq_no"] == 4
 
 
-# ═══════════════════════════════════════════════════════════════════════
-# [8] access log 일자별 파일 저장 확인
-# ═══════════════════════════════════════════════════════════════════════
 
 class TestAccessLogFile:
     """access log가 access-YYYY-MM-DD.log 형식으로 일자별 파일에 저장됨."""
 
+    # 로그 파일명이 access-YYYY-MM-DD.log 형식인 테스트
     def test_log_filename_format(self):
-        """get_today_log_filename() → 'access-YYYY-MM-DD.log' 형식."""
         filename = get_today_log_filename()
         today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         assert filename == f"access-{today}.log"
 
+    # 로그 파일명의 날짜가 UTC 기준으로 생성되는 테스트
     def test_log_filename_changes_by_utc_date(self):
-        """파일명의 날짜가 UTC 기준임을 확인 (strftime 호출 결과와 일치)."""
         with patch("packages.core.audit.log_helper.datetime") as mock_dt:
             mock_now = MagicMock()
             mock_now.strftime.return_value = "2026-05-07"
@@ -876,8 +839,8 @@ class TestAccessLogFile:
             except Exception:
                 pass
 
+    # configure_logging 후 지정 디렉터리에 오늘 날짜 로그 파일이 생성되는 테스트
     def test_access_log_file_created_in_log_dir(self):
-        """configure_logging() 후 지정 디렉터리에 오늘 날짜 파일 생성."""
         from packages.core.logging_config import configure_logging
 
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as log_dir:
@@ -896,8 +859,8 @@ class TestAccessLogFile:
 
             self._close_file_handlers()
 
+    # 로그 파일의 각 줄이 유효한 JSON인 테스트
     def test_access_log_content_is_valid_json_per_line(self):
-        """로그 파일의 각 줄이 유효한 JSON (LOG_FORMAT=json 기준)."""
         import json
         from packages.core.logging_config import configure_logging
 
@@ -928,15 +891,12 @@ class TestAccessLogFile:
             self._close_file_handlers()
 
 
-# ═══════════════════════════════════════════════════════════════════════
-# [9] access log 필수 필드 확인
-# ═══════════════════════════════════════════════════════════════════════
 
 class TestAccessLogRequiredFields:
     """access log entry에 필수 필드 포함 확인."""
 
+    # 성공 로그에 필수 필드가 모두 포함되는 테스트
     def test_success_log_has_all_required_fields(self, client):
-        """session.start.success 로그: keycloak_id, task_id, task_name, event, input, time_diff_ms."""
         mock_session, mock_batch, patches = _session_start_patches()
 
         with structlog.testing.capture_logs() as logs, \
@@ -961,8 +921,8 @@ class TestAccessLogRequiredFields:
         assert "time_diff_ms" in e,  "처리 시간 없음"
         assert "service_name" in e,  "service_name 없음"
 
+    # 로그의 keycloak_id가 로그인 사용자의 Keycloak sub와 일치하는 테스트
     def test_keycloak_id_matches_logged_in_user(self, client):
-        """access log의 keycloak_id == 로그인 사용자의 Keycloak sub."""
         mock_session, mock_batch, patches = _session_start_patches()
 
         with structlog.testing.capture_logs() as logs, \
@@ -979,8 +939,8 @@ class TestAccessLogRequiredFields:
         assert entry is not None
         assert entry["keycloak_id"] == PATIENT.sub
 
+    # 로그의 task_id가 UUID 형식인 테스트
     def test_task_id_is_uuid_format(self, client):
-        """access log의 task_id가 UUID 형식."""
         mock_session, mock_batch, patches = _session_start_patches()
 
         with structlog.testing.capture_logs() as logs, \
@@ -1001,15 +961,12 @@ class TestAccessLogRequiredFields:
             pytest.fail(f"task_id가 UUID 형식이 아님: {entry['task_id']}")
 
 
-# ═══════════════════════════════════════════════════════════════════════
-# [10] audit.access_log_path 저장 확인
-# ═══════════════════════════════════════════════════════════════════════
 
 class TestAuditAccessLogPath:
     """Audit DB row의 access_log_path가 오늘 날짜 파일명으로 저장됨."""
 
+    # Audit DB row에 오늘 날짜의 access_log_path가 저장되는 테스트
     def test_audit_row_has_today_access_log_path(self, client):
-        """insert_audit_log 호출 시 access_log_path = 'access-YYYY-MM-DD.log'."""
         today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         expected_path = f"access-{today}.log"
 
@@ -1026,8 +983,8 @@ class TestAuditAccessLogPath:
 
         assert mock_audit.call_args.kwargs["access_log_path"] == expected_path
 
+    # Celery 태스크 audit row에도 access_log_path가 저장되는 테스트
     def test_celery_task_audit_also_stores_access_log_path(self):
-        """task_audit_log 데코레이터 audit row에도 access_log_path 저장."""
         from packages.core.audit.log_helper import task_audit_log
 
         @task_audit_log(
@@ -1045,8 +1002,8 @@ class TestAuditAccessLogPath:
 
         assert mock_audit.call_args.kwargs["access_log_path"] == f"access-{today}.log"
 
+    # S3 이관 step audit row에도 access_log_path가 저장되는 테스트
     def test_s3_step_audit_also_stores_access_log_path(self):
-        """S3 migration step audit row에도 access_log_path 저장."""
         from packages.db.crud.s3_migration import migrate_file_to_s3
 
         with tempfile.NamedTemporaryFile(suffix=".csv", delete=False) as f:
@@ -1076,9 +1033,6 @@ class TestAuditAccessLogPath:
             assert c.kwargs["access_log_path"] == f"access-{today}.log"
 
 
-# ═══════════════════════════════════════════════════════════════════════
-# [11] signal.hash + seq_no 기반 개별 신호 추적 가능 여부 확인
-# ═══════════════════════════════════════════════════════════════════════
 
 class TestSignalTraceability:
     """
@@ -1130,8 +1084,8 @@ class TestSignalTraceability:
         s.end_at = None
         return s
 
+    # send_record 성공 시 신호가 올바른 SHA-256 해시와 함께 저장되는 테스트
     def test_signal_stored_with_correct_sha256_hash(self, client):
-        """send_record 성공 시 create_signal이 올바른 SHA-256 hash로 호출됨."""
         mock_session_obj = self._make_recording_session()
         mock_signal = MagicMock()
         mock_signal.id = 1
@@ -1175,8 +1129,8 @@ class TestSignalTraceability:
         assert captured.get("hash_value") == expected_hash, \
             "DB에 저장된 hash가 SHA-256(파일 내용)과 불일치"
 
+    # send_record 성공 시 새 sliding batch가 생성되는 테스트
     def test_signal_upload_creates_sliding_batch(self, client):
-        """send_record success creates a new batch candidate for the incoming signal."""
         mock_session_obj = self._make_recording_session()
         mock_signal = MagicMock()
         mock_signal.id = 11
@@ -1222,8 +1176,8 @@ class TestSignalTraceability:
             send_at=ANY,
         )
 
+    # send_record 성공 시 structlog에 session_id, seq_no, signal_id가 포함되는 테스트
     def test_signal_upload_access_log_contains_identifiers(self, client):
-        """send_record 성공 시 structlog에 session_id, seq_no, signal_id 포함."""
         mock_session_obj = self._make_recording_session()
         mock_signal = MagicMock()
         mock_signal.id = 7
@@ -1239,8 +1193,8 @@ class TestSignalTraceability:
         assert received[0]["seq_no"] == 0,                 "seq_no 없음"
         assert received[0]["signal_id"] == mock_signal.id, "signal_id 없음"
 
+    # 해시 불일치 로그에 session_id, seq_no가 포함되는 테스트
     def test_hash_mismatch_log_contains_signal_context(self, client):
-        """hash 불일치 시 validation_failed에 session_id + seq_no 포함."""
         mock_session_obj = self._make_recording_session()
         mock_patient = MagicMock()
         mock_patient.id = PATIENT_ID
@@ -1274,8 +1228,8 @@ class TestSignalTraceability:
         assert mismatch[0]["session_id"] == SESSION_ID
         assert mismatch[0]["seq_no"] == 2
 
+    # session_id + seq_no 중복 시 422를 반환하는 테스트
     def test_signal_unique_by_session_and_seq_no(self, client, mock_db):
-        """session_id + seq_no 중복 → 422 (고유성 보장)."""
         mock_session_obj = self._make_recording_session()
         mock_existing = MagicMock()
         mock_db.query.return_value.filter.return_value.first.return_value = mock_existing
@@ -1308,8 +1262,8 @@ class TestSignalTraceability:
         assert resp.status_code == 422
         assert "Duplicate seq_no" in resp.json()["detail"]
 
+    # S3 이관 audit row에 신호 SHA-256 해시가 기록되는 테스트
     def test_s3_migration_audit_records_signal_hash(self):
-        """S3 이관 audit row에 신호 hash(sha256 앞 16자리) 기록 → 추적 가능."""
         from packages.db.crud.s3_migration import migrate_file_to_s3
 
         with tempfile.NamedTemporaryFile(suffix=".csv", delete=False) as f:
@@ -1345,13 +1299,8 @@ class TestSignalTraceability:
         assert content["target_id"] == str(signal_id)
         assert content["target_type"] == "SIGNAL"
 
+    # 신호 업로드부터 DB 저장, structlog 기록까지 end-to-end 추적 가능한 테스트
     def test_end_to_end_signal_traceability_scenario(self, client):
-        """
-        전체 추적 시나리오:
-          1. 신호 업로드 → create_signal(hash_value=SHA256(file)) 호출됨
-          2. structlog signal_received에 session_id + seq_no + signal_id 기록
-          3. hash 재계산으로 무결성 재확인 가능
-        """
         expected_hash = CSV_HASH
         seq_no = 5
         signal_id = 55
@@ -1396,20 +1345,16 @@ class TestSignalTraceability:
                 files={"file": (f"{seq_no}.csv", CSV_DATA, "text/csv")},
             )
 
-        # [1] 업로드 성공
         assert resp.status_code == 200, resp.text
 
-        # [2] DB에 올바른 hash 저장
         assert stored.get("hash_value") == expected_hash, "DB hash 불일치"
 
-        # [3] structlog에 식별자 포함
         received = next((l for l in logs if l.get("event") == "signal_received"), None)
         assert received is not None, "signal_received 로그 없음"
         assert received["session_id"] == SESSION_ID
         assert received["seq_no"] == seq_no
         assert received["signal_id"] == signal_id
 
-        # [4] hash 재계산 일치 확인 (파일 내용 → SHA256 → DB값과 동일)
         recalculated = hashlib.sha256(CSV_DATA).hexdigest()
         assert recalculated == stored["hash_value"], \
             "파일 재계산 hash ≠ DB 저장값 → 추적 불가"

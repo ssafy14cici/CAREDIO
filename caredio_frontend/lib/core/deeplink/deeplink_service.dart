@@ -3,15 +3,27 @@ import 'package:app_links/app_links.dart';
 class DeepLinkService {
   static final _appLinks = AppLinks();
 
-  static void init({
+  static Future<void> init({
     required Future<void> Function(String code) onCodeReceived,
-  }) {
-    _appLinks.uriLinkStream.listen((uri) async {
-      if (uri == null) return;
+  }) async {
+    // cold start 처리
+    try {
+      final initialUri = await _appLinks.getInitialLink(); // ← 버전에 맞게
+      if (initialUri != null) {
+        final code = initialUri.queryParameters['code'];
+        if (code != null) {
+          await onCodeReceived(code);
+          return;
+        }
+      }
+    } catch (e) {
+      print('InitialAppLink error: $e');
+    }
 
+    // warm start 처리
+    _appLinks.uriLinkStream.listen((uri) async {
       final code = uri.queryParameters['code'];
       if (code == null) return;
-
       try {
         await onCodeReceived(code);
       } catch (e) {

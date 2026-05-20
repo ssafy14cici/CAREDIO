@@ -32,12 +32,14 @@ from packages.core.hash_util import compute_sha256_from_file
 from packages.db.crud import s3_migration
 
 
+# S3 key가 이관 시각이 아닌 세션 시작 시각 기준으로 생성되는 테스트
 def test_build_s3_key_uses_session_time_not_migration_time():
     key = s3_migration._build_s3_key("raw", 86, "97.csv", datetime(2026, 5, 11, 23, 30, tzinfo=timezone.utc))
 
     assert key.endswith("/2026/05/11/session_86/97.csv")
 
 
+# merged 파일이 모든 raw CSV를 seq_no 순서대로 합치는 테스트
 def test_create_merged_file_matches_all_raw_csvs_in_seq_order(tmp_path, monkeypatch):
     segment_dir = tmp_path / "segments" / "86"
     segment_dir.mkdir(parents=True)
@@ -62,6 +64,7 @@ def test_create_merged_file_matches_all_raw_csvs_in_seq_order(tmp_path, monkeypa
     assert merged_hash == compute_sha256_from_file(merged_path)
 
 
+# S3 업로드 후 DB 커밋 전까지 로컬 파일을 유지하는 테스트
 def test_migrate_file_to_s3_keeps_local_file_until_db_update_can_commit(tmp_path):
     local_file = tmp_path / "97.csv"
     local_file.write_text("raw-signal\n", encoding="utf-8")
@@ -75,6 +78,7 @@ def test_migrate_file_to_s3_keeps_local_file_until_db_update_can_commit(tmp_path
     delete_mock.assert_not_called()
 
 
+# 일부 signal이 이미 S3에 이관된 경우 merged 파일을 생성하지 않는 테스트
 def test_create_merged_file_rejects_partial_local_signal_set(tmp_path, monkeypatch):
     segment_file = tmp_path / "96.csv"
     segment_file.write_text("local-raw\n", encoding="utf-8")

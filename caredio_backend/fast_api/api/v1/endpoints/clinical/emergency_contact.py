@@ -62,8 +62,9 @@ def _build_alert_page_url(body: EmergencyContactNotifyRequest) -> tuple[str, str
     return f"{base_url}{separator}{query}", utc_isoformat(occurred_at) or ""
 
 
-def _build_sms_text(body: EmergencyContactNotifyRequest, alert_page_url: str) -> str:
-    message = body.message.strip() if body.message else "응급 알림이 발생했습니다."
+def _build_sms_text(patient_name: str, alert_page_url: str) -> str:
+    name = patient_name.strip() if patient_name else "환자"
+    message = f"{name}님의 응급 상황이 감지되었습니다. 위치와 시간을 확인해주세요."
     return f"{message}\n위치/시간 확인: {alert_page_url}"
 
 
@@ -157,7 +158,7 @@ async def notify_contacts(
         )
 
     alert_page_url, occurred_at_text = _build_alert_page_url(body)
-    sms_text = _build_sms_text(body, alert_page_url)
+    sms_text = _build_sms_text(patient.name, alert_page_url)
     occurred_at = ensure_aware_utc(body.occurred_at, field_name="occurred_at")
     sms_message_ids: list[int] = []
 
