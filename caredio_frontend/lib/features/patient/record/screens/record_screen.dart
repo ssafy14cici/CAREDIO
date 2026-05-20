@@ -6,6 +6,7 @@ import 'package:caredio_frontend/features/patient/record/widgets/record_date_pic
 import 'package:caredio_frontend/shared/dio/dio_client.dart';
 import 'package:caredio_frontend/theme/app_colors.dart';
 import 'package:dio/dio.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -276,15 +277,10 @@ class _RecordScreenState extends State<RecordScreen> {
       );
 
       final bytes = await pdf.save();
-
-      /// 휴대폰 저장
-      final dir = await getApplicationDocumentsDirectory();
-
-      final fileName = 'report_${DateTime.now().millisecondsSinceEpoch}.pdf';
-
-      final file = File('${dir.path}/$fileName');
-
-      await file.writeAsBytes(bytes);
+      await Printing.layoutPdf(
+        name: '${year}년_${month}월_레포트.pdf',
+        onLayout: (PdfPageFormat format) async => bytes,
+      );
 
       /// Windows 전송
 
