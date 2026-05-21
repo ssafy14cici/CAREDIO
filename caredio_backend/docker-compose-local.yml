@@ -1,0 +1,142 @@
+services:
+
+  # ──────────────────────────────────────────
+  # Infrastructure
+  # ──────────────────────────────────────────
+  postgres:
+    image: postgres:15-alpine
+    container_name: caredio-postgres
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${APP_DB_NAME}
+      APP_DB_NAME: ${APP_DB_NAME}
+      APP_DB_USER: ${APP_DB_USER}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+    ports:
+      - "${DB_PORT}:5432"    # 5432:5432
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db:/docker-entrypoint-initdb.d   
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${APP_DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+# ── Audit DB ─────────────────────────────
+  postgres-audit:        
+    image: postgres:15-alpine
+    container_name: caredio-postgres-audit
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${AUDIT_DB_NAME}
+      AUDIT_DB_NAME: ${AUDIT_DB_NAME}
+      AUDIT_DB_USER: ${AUDIT_DB_USER}
+      AUDIT_DB_PASSWORD: ${AUDIT_DB_PASSWORD}
+    ports:
+      - "${AUDIT_DB_PORT}:5432"
+    volumes:
+      - postgres_audit_data:/var/lib/postgresql/data
+      - ./init-audit-db:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${AUDIT_DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: caredio-redis
+    ports:
+      - "${REDIS_PORT}:6379"  # 6379:6379
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ──────────────────────────────────────────
+  # Keycloak (IAM)
+  # 관리 콘솔: http://localhost:8080  (admin / admin)
+  # ──────────────────────────────────────────
+  keycloak:
+    image: quay.io/keycloak/keycloak:24.0
+    container_name: caredio-keycloak
+    command:
+      - start-dev
+      - --import-realm
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/${APP_DB_NAME}
+      KC_DB_USERNAME: ${DB_USER}
+      KC_DB_PASSWORD: ${DB_PASSWORD}
+      KC_DB_SCHEMA: keycloak
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./infra/keycloak/realm-export:/opt/keycloak/data/import
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: on-failure
+
+  # ──────────────────────────────────────────
+  # S3 (MinIO: S3 호환 로컬 스토리지)
+  # AWS SDK / boto3 endpoint_url만 http://localhost:14040 으로 바꾸면 동일하게 동작
+  # 콘솔: http://localhost:10042  (minioadmin / minioadmin)
+  # ──────────────────────────────────────────
+  # minio:
+  #   image: minio/minio:latest
+  #   container_name: caredio-minio
+  #   command: server /data --console-address ":9001"
+  #   environment:
+  #     MINIO_ROOT_USER: minioadmin
+  #     MINIO_ROOT_PASSWORD: minioadmin
+  #   ports:
+  #     - "10040:9000"   # S3 API
+  #     - "10042:9001"   # Web 콘솔
+  #   volumes:
+  #     - minio_data:/data
+  #   healthcheck:
+  #     test: ["CMD", "mc", "ready", "local"]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 5
+
+  # ──────────────────────────────────────────
+  # Flower (Celery 모니터링)
+  # 대시보드: http://localhost:14070
+  # ──────────────────────────────────────────
+  flower:
+    image: mher/flower:2.0
+    container_name: caredio-flower
+    command: celery flower --broker=redis://redis:6379/0
+    ports:
+      - "5555:5555"
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: on-failure
+
+volumes:
+  postgres_data:
+  postgres_audit_data:
+  redis_data:
+  # minio_data:
+
+  # NFS 대체: api ↔ worker 간 파일 공유용 named volume
+  # EC2 실 서버에서 NFS 쓸 경우 아래처럼 교체:
+  #
+  # storage_data:
+  #   driver: local
+  #   driver_opts:
+  #     type: nfs
+  #     o: addr=<NFS_SERVER_IP>,port=2049,rw,hard,intr
+  #     device: ":/exports/caredio/storage"
+  storage_data:
