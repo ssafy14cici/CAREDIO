@@ -1,0 +1,2 @@
+Caredio.zip 압축 파일을 압축 해제하신 후
+caredio.exe 파일을 실행하시면 됩니다.

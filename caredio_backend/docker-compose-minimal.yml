@@ -1,0 +1,116 @@
+services:
+
+  # ──────────────────────────────────────────
+  # Infrastructure
+  # ──────────────────────────────────────────
+  postgres:
+    image: postgres:15-alpine
+    container_name: caredio-postgres
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${APP_DB_NAME}
+    ports:
+      - "${DB_PORT}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${APP_DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: caredio-redis
+    ports:
+      - "${REDIS_PORT}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ──────────────────────────────────────────
+  # DB 테이블 생성 (1회성)
+  # ──────────────────────────────────────────
+  db-init:
+    build:
+      context: .
+      dockerfile: fast_api/Dockerfile.local
+    container_name: caredio-db-init
+    command: python scripts/create_tables.py
+    volumes:
+      - .:/app
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  # ──────────────────────────────────────────
+  # 테스트용 시드 데이터 (1회성)
+  # ──────────────────────────────────────────
+  db-seed:
+    build:
+      context: .
+      dockerfile: fast_api/Dockerfile.local
+    container_name: caredio-db-seed
+    command: python scripts/seed_test_data.py
+    volumes:
+      - .:/app
+    env_file:
+      - .env
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    restart: "no"
+
+  # ──────────────────────────────────────────
+  # FastAPI
+  # ──────────────────────────────────────────
+  fastapi:
+    build:
+      context: .
+      dockerfile: fast_api/Dockerfile.local
+    container_name: caredio-fastapi
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      db-seed:
+        condition: service_completed_successfully
+    restart: on-failure
+
+  # ──────────────────────────────────────────
+  # Celery Worker
+  # ──────────────────────────────────────────
+  celery-worker:
+    build:
+      context: .
+      dockerfile: worker/Dockerfile.local
+    container_name: caredio-celery
+    volumes:
+      - .:/app
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      db-seed:
+        condition: service_completed_successfully
+    restart: on-failure
+
+volumes:
+  postgres_data:

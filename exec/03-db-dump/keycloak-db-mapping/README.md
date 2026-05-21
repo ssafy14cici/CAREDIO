@@ -1,0 +1,1 @@
+Keycloak 사용자 ID와 우리 서비스 DB의 doctor/patient 레코드를 1:1로 매핑하기 위한 보정 마이그레이션입니다.
