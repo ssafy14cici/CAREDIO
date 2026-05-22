@@ -14,7 +14,7 @@ class DesktopLayout extends StatelessWidget {
     // window_manager 패키지가 설치되어 있어야 합니다.
     await windowManager.setSize(size);
     await windowManager.center();
-    print('창 크기 변경 시도: ${size.width} x ${size.height}');
+    debugPrint('창 크기 변경 시도: ${size.width} x ${size.height}');
   }
 
   @override

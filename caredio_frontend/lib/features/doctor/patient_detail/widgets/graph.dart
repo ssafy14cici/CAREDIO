@@ -196,7 +196,7 @@ class _GraphState extends State<Graph> {
         );
       }
     } catch (e) {
-      print('[Bookmark] 저장 오류: $e');
+      debugPrint('[Bookmark] 저장 오류: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(

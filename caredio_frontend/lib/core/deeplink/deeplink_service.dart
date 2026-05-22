@@ -1,4 +1,5 @@
 import 'package:app_links/app_links.dart';
+import 'package:flutter/material.dart';
 
 class DeepLinkService {
   static final _appLinks = AppLinks();
@@ -17,7 +18,7 @@ class DeepLinkService {
         }
       }
     } catch (e) {
-      print('InitialAppLink error: $e');
+      debugPrint('InitialAppLink error: $e');
     }
 
     // warm start 처리
@@ -27,7 +28,7 @@ class DeepLinkService {
       try {
         await onCodeReceived(code);
       } catch (e) {
-        print('DeepLink error: $e');
+        debugPrint('DeepLink error: $e');
       }
     });
   }

@@ -47,7 +47,7 @@ class _SettingScreenState extends State<SettingScreen> {
         emergencyContacts = contacts['data']['items'];
       });
     } catch (e) {
-      print("데이터 로드 실패: $e");
+      debugPrint("데이터 로드 실패: $e");
 
       if (!mounted) return;
 

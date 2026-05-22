@@ -18,7 +18,7 @@ Future<List<dynamic>> fetchPatientRecordings(String patientId) async {
     }
     return [];
   } catch (e) {
-    print('Error fetching recordings: $e');
+    debugPrint('Error fetching recordings: $e');
     return [];
   }
 }
@@ -33,7 +33,7 @@ Future<Map<String, dynamic>?> fetchPatientLiveSession(String patientId) async {
     }
     return null;
   } catch (e) {
-    print('Error fetching session: $e');
+    debugPrint('Error fetching session: $e');
     return null;
   }
 }
@@ -53,7 +53,7 @@ Future<Map<String, dynamic>?> fetchPatientLiveSessionResult(
     }
     return null;
   } catch (e) {
-    print('Error fetching session result: $e');
+    debugPrint('Error fetching session result: $e');
     return null;
   }
 }
@@ -99,7 +99,7 @@ class _PatientDetailScreenState extends State<PatientDetailScreen>
   ];
 
   Future<String?> fetchPatientName(String patientId) async {
-    print('patientId = ${widget.patientId}');
+    debugPrint('patientId = ${widget.patientId}');
     try {
       final res = await dio.get('/api/v1/assignments/$patientId');
 
@@ -108,7 +108,7 @@ class _PatientDetailScreenState extends State<PatientDetailScreen>
       }
       return null;
     } catch (e) {
-      print('Error fetching patient name: $e');
+      debugPrint('Error fetching patient name: $e');
       return null;
     }
   }
@@ -158,7 +158,7 @@ class _PatientDetailScreenState extends State<PatientDetailScreen>
     try {
       if (_currentSessionId == null) {
         final res = await fetchPatientLiveSession(widget.patientId);
-        print('Session Info: $res');
+        debugPrint('Session Info: $res');
         if (res == null) return;
         _currentSessionId = res['session_id'];
       }
@@ -172,7 +172,7 @@ class _PatientDetailScreenState extends State<PatientDetailScreen>
       final nextCursor = data['next_cursor'];
       if (nextCursor != null) {
         _afterFeatureId = nextCursor['after_feature_id'];
-        print('[Polling] 다음 커서: feature=$_afterFeatureId');
+        debugPrint('[Polling] 다음 커서: feature=$_afterFeatureId');
       }
 
       final features = data['features'] as List<dynamic>? ?? [];
@@ -208,7 +208,7 @@ class _PatientDetailScreenState extends State<PatientDetailScreen>
 
       if (mounted) setState(() {});
     } catch (e) {
-      print('Error in sequence: $e');
+      debugPrint('Error in sequence: $e');
     }
   }
 
@@ -329,7 +329,7 @@ class _LiveViewState extends State<_LiveView> {
         }
         _liveData.sort((a, b) => a.measuredAt.compareTo(b.measuredAt));
       });
-      print('[UI] 현재 총 ${_liveData.length}개');
+      debugPrint('[UI] 현재 총 ${_liveData.length}개');
     });
   }
 
@@ -409,9 +409,9 @@ class _HistoryViewState extends State<_HistoryView> {
     final data = await fetchPatientRecordings(widget.patientId);
 
     // 디버그 로그 — 날짜가 안 나올 때 여기서 원인 확인
-    print('[Past] recordings 총 ${data.length}개');
+    debugPrint('[Past] recordings 총 ${data.length}개');
     for (final r in data) {
-      print(
+      debugPrint(
         '[Past] session_id=${r['session_id']} status=${r['status']} end_at=${r['end_at']}',
       );
     }
@@ -561,7 +561,7 @@ class _FilterBarState extends State<FilterBar> {
         .where((r) => r['status'] == 'COMPLETED')
         .toList();
 
-    print('[FilterBar] COMPLETED 항목 수: ${completedRecordings.length}');
+    debugPrint('[FilterBar] COMPLETED 항목 수: ${completedRecordings.length}');
 
     _overlayEntry = OverlayEntry(
       builder: (context) => Stack(
@@ -651,7 +651,7 @@ class _FilterBarState extends State<FilterBar> {
                                   );
                                 }
                               } catch (e) {
-                                print('[FilterBar] 세션 로드 오류: $e');
+                                debugPrint('[FilterBar] 세션 로드 오류: $e');
                               }
                             },
                           );

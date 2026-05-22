@@ -103,9 +103,9 @@ class _LoginDesktopScreenState extends State<LoginDesktopScreen> {
         // // API 테스트
         try {
           final response = await dio.get('/api/v1/auth/me');
-          print('유저 정보: ${response.data}');
+          debugPrint('유저 정보: ${response.data}');
         } catch (e) {
-          print('API 호출 실패: $e');
+          debugPrint('API 호출 실패: $e');
         }
         if (!context.mounted) return;
         context.go('/patients');

@@ -47,7 +47,7 @@ class _CsvUploadScreenState extends State<CsvUploadScreen> {
         });
       }
     } catch (e) {
-      print('파일 선택 중 에러: $e');
+      debugPrint('파일 선택 중 에러: $e');
     } finally {
       if (mounted) setState(() => _isPickingFile = false);
     }
@@ -145,7 +145,7 @@ class _CsvUploadScreenState extends State<CsvUploadScreen> {
         await Future.delayed(const Duration(milliseconds: 1500));
       }
     } catch (e) {
-      print('업로드 중 에러 발생: $e');
+      debugPrint('업로드 중 에러 발생: $e');
       setState(() => isStarted = false);
       if (!mounted) return;
 
@@ -169,9 +169,9 @@ class _CsvUploadScreenState extends State<CsvUploadScreen> {
               'final_seq_no': lastSentSeq < 0 ? 0 : lastSentSeq,
             },
           );
-          print("세션 종료 완료 (마지막 seq: $lastSentSeq)");
+          debugPrint("세션 종료 완료 (마지막 seq: $lastSentSeq)");
         } catch (e) {
-          print("세션 종료 중 에러: $e");
+          debugPrint("세션 종료 중 에러: $e");
         }
       }
 

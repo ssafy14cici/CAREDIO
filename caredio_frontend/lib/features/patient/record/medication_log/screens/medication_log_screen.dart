@@ -82,7 +82,7 @@ class _MedicationLogScreenState extends State<MedicationLogScreen> {
       "note": note.isEmpty ? null : note,
     };
 
-    print("전송 데이터: $requestData");
+    debugPrint("전송 데이터: $requestData");
     try {
       await dio.post('/api/v1/medication-diary/', data: requestData);
 
