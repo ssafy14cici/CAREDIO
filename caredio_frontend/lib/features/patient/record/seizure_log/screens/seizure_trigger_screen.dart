@@ -36,7 +36,7 @@ class _SeizureTriggerScreenState extends ConsumerState<SeizureTriggerScreen> {
       totalSteps: 7,
 
       onNext: () {
-        ref.read(seizureLogProvider.notifier).setTrigger(selectedTriggers!);
+        ref.read(seizureLogProvider.notifier).setTrigger(selectedTriggers);
         context.push('/seizure-log/description');
       },
 

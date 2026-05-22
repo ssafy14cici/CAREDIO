@@ -387,8 +387,10 @@ class _GraphState extends State<Graph> {
                   sideTitles: SideTitles(
                     showTitles: true,
                     getTitlesWidget: (v, m) {
-                      if (v == m.min || v == m.max)
+                      if (v == m.min || v == m.max) {
                         return const SizedBox.shrink();
+                      }
+
                       return Text(
                         v.toInt().toString(),
                         style: const TextStyle(fontSize: 10),

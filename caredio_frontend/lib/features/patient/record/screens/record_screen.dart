@@ -260,7 +260,7 @@ class _RecordScreenState extends State<RecordScreen> {
                       dateStr,
                       timeStr,
                       '발작',
-                      "유형: $category | 강도: $intensity | 지속시간: ${duration}초\n"
+                      "유형: $category | 강도: $intensity | 지속시간: $duration초\n"
                           "트리거: $trigger | 전조증상: ${warning ? '있음' : '없음'}",
                     ];
                   }
@@ -392,7 +392,7 @@ class _RecordScreenState extends State<RecordScreen> {
                   alignment: Alignment.center,
                   child: Column(
                     children: [
-                      Text('$dayName', style: TextStyle(fontSize: 12)),
+                      Text(dayName, style: TextStyle(fontSize: 12)),
                       SizedBox(height: 10),
                       Container(
                         width: 30,

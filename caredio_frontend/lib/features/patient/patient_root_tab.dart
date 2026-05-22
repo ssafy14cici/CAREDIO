@@ -48,16 +48,6 @@ class _PatientRootTabState extends State<PatientRootTab>
   @override
   Widget build(BuildContext context) {
     return MobileLayout(
-      child: TabBarView(
-        physics: NeverScrollableScrollPhysics(),
-        controller: controller,
-        children: const [
-          HelpScreen(),
-          RecordScreen(),
-          CsvUploadScreen(),
-          SettingScreen(),
-        ],
-      ),
       bottomNavigationBar: BottomNavigationBar(
         backgroundColor: AppColors.pptBackground,
         selectedItemColor: AppColors.pptMain,
@@ -80,6 +70,16 @@ class _PatientRootTabState extends State<PatientRootTab>
           BottomNavigationBarItem(icon: Icon(Icons.menu_book), label: '일지'),
           BottomNavigationBarItem(icon: Icon(Icons.upload_file), label: '전송'),
           BottomNavigationBarItem(icon: Icon(Icons.settings), label: '설정'),
+        ],
+      ),
+      child: TabBarView(
+        physics: NeverScrollableScrollPhysics(),
+        controller: controller,
+        children: const [
+          HelpScreen(),
+          RecordScreen(),
+          CsvUploadScreen(),
+          SettingScreen(),
         ],
       ),
     );

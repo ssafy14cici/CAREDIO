@@ -70,7 +70,7 @@ class _MedicationLogScreenState extends State<MedicationLogScreen> {
     String formattedDate = combinedDateTime.toIso8601String();
 
     if (!formattedDate.contains('Z') && !formattedDate.contains('+')) {
-      formattedDate = "${formattedDate}+09:00"; // 한국 표준시 기준
+      formattedDate = "$formattedDate+09:00"; // 한국 표준시 기준
     }
 
     final Map<String, dynamic> requestData = {
@@ -171,8 +171,9 @@ class _MedicationLogScreenState extends State<MedicationLogScreen> {
                             );
                           },
                         );
-                        if (picked != null)
+                        if (picked != null) {
                           setState(() => selectedTime = picked);
+                        }
                       },
                     ),
                     const SizedBox(height: 32),

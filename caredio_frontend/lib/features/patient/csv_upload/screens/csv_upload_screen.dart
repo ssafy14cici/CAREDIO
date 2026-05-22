@@ -110,13 +110,12 @@ class _CsvUploadScreenState extends State<CsvUploadScreen> {
         });
 
         final startIdx = seq * chunkSize;
-        final endIdx = (startIdx + chunkSize).clamp(0, lines.length) as int;
+        final endIdx = (startIdx + chunkSize).clamp(0, lines.length);
         if (startIdx >= lines.length) break;
 
         setState(() {
-          final graphEnd =
-              (startIdx + chunkSize).clamp(0, parsed.length) as int;
-          final graphStart = (graphEnd - 500).clamp(0, graphEnd) as int;
+          final graphEnd = (startIdx + chunkSize).clamp(0, parsed.length);
+          final graphStart = (graphEnd - 500).clamp(0, graphEnd);
           myChartData = parsed.sublist(graphStart, graphEnd);
         });
 
@@ -131,10 +130,7 @@ class _CsvUploadScreenState extends State<CsvUploadScreen> {
               .add(Duration(seconds: seq * 10))
               .toIso8601String(),
           'duration': 10,
-          'file': await MultipartFile.fromBytes(
-            bytes,
-            filename: 'chunk_$seq.csv',
-          ),
+          'file': MultipartFile.fromBytes(bytes, filename: 'chunk_$seq.csv'),
           'hash': hash,
           'send_time': DateTime.now().toUtc().toIso8601String(),
         });
@@ -219,7 +215,7 @@ class _CsvUploadScreenState extends State<CsvUploadScreen> {
 
         setState(() {
           remainingTimeText =
-              '이전 세션 종료 중...\n${retryAfter}초 후 자동 재시도 (${i + 1}/$maxRetry)';
+              '이전 세션 종료 중...\n$retryAfter초 후 자동 재시도 (${i + 1}/$maxRetry)';
         });
 
         await Future.delayed(Duration(seconds: int.parse(retryAfter)));

@@ -58,7 +58,7 @@ class _LoginDesktopScreenState extends State<LoginDesktopScreen> {
     setState(() {
       _isLoading = true;
     });
-
+    final router = GoRouter.of(context);
     try {
       final codeVerifier = generateCodeVerifier();
       final codeChallenge = generateCodeChallenge(codeVerifier);
@@ -106,8 +106,8 @@ class _LoginDesktopScreenState extends State<LoginDesktopScreen> {
         } catch (e) {
           debugPrint('API 호출 실패: $e');
         }
-        if (!context.mounted) return;
-        context.go('/patients');
+        if (!mounted) return;
+        router.go('/patients');
       }
     } catch (e) {
       debugPrint('Login error: $e');
