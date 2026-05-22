@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'package:caredio_frontend/core/contants/auth_constants.dart';
 import 'package:caredio_frontend/features/auth/auth_service.dart';
-import 'package:caredio_frontend/features/auth/auth_token.dart';
 import 'package:caredio_frontend/shared/dio/dio_client.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';

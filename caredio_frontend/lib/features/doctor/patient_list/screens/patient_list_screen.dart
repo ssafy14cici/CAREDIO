@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:local_notifier/local_notifier.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 import 'package:window_manager/window_manager.dart';
-import '../widgets/patient_card.dart';
 import 'package:go_router/go_router.dart';
 
 Future<dynamic> fetchPatientLists() async {
