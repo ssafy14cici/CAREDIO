@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'package:caredio_frontend/core/contants/auth_constants.dart';
 import 'package:caredio_frontend/features/auth/auth_token.dart';
-import 'package:caredio_frontend/features/auth/model/auth_user.dart';
+import 'package:caredio_frontend/features/auth/models/auth_user.dart';
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';

@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:caredio_frontend/features/doctor/layout/desktop_layout.dart';
-import 'package:caredio_frontend/features/doctor/model/patient_detail_model.dart';
+import 'package:caredio_frontend/features/doctor/models/patient_detail_model.dart';
 import 'package:caredio_frontend/features/doctor/patient_detail/widgets/bookmark_panel.dart';
 import 'package:caredio_frontend/features/doctor/patient_detail/widgets/graph.dart';
 import 'package:caredio_frontend/shared/dio/dio_client.dart';

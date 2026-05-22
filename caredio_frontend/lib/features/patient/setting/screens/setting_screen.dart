@@ -1,4 +1,4 @@
-import 'package:caredio_frontend/features/patient/layout/AppPageLayout.dart';
+import 'package:caredio_frontend/features/patient/layout/app_page_layout.dart';
 import 'package:caredio_frontend/features/patient/setting/widgets/setting_info_box.dart';
 import 'package:caredio_frontend/shared/dio/dio_client.dart';
 import 'package:flutter/material.dart';

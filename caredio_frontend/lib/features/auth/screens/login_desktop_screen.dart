@@ -45,14 +45,14 @@ Future<String?> _waitForCode() async {
 }
 
 // ── 화면 ─────────────────────────────────────────────────────────────────
-class LoginDesktop extends StatefulWidget {
-  const LoginDesktop({super.key});
+class LoginDesktopScreen extends StatefulWidget {
+  const LoginDesktopScreen({super.key});
 
   @override
-  State<LoginDesktop> createState() => _LoginDesktopState();
+  State<LoginDesktopScreen> createState() => _LoginDesktopScreenState();
 }
 
-class _LoginDesktopState extends State<LoginDesktop> {
+class _LoginDesktopScreenState extends State<LoginDesktopScreen> {
   bool _isLoading = false;
 
   Future<void> _login() async {

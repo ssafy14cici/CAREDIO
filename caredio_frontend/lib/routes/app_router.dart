@@ -1,13 +1,13 @@
 import 'package:caredio_frontend/features/auth/screens/login_screen.dart';
-import 'package:caredio_frontend/features/doctor/patient_detail/screens/patient_detail.dart';
+import 'package:caredio_frontend/features/doctor/patient_detail/screens/patient_detail_screen.dart';
 import 'package:caredio_frontend/features/doctor/patient_list/screens/patient_list_screen.dart';
 import 'package:caredio_frontend/features/patient/patient_root_tab.dart';
 import 'package:caredio_frontend/features/patient/record/medication_log/screens/medication_log_screen.dart';
 import 'package:caredio_frontend/features/patient/record/screens/medication_diary_entry_detail_screen.dart';
 import 'package:caredio_frontend/features/patient/record/screens/log_complete_screen.dart';
 import 'package:caredio_frontend/features/patient/record/screens/seizure_diary_entry_detail_screen.dart';
-import 'package:caredio_frontend/features/patient/record/seizure_log/routes/seizure_log_routes.dart';
-import 'package:caredio_frontend/features/patient/setting/emergency_contact/routes/emergency_contact_routes.dart';
+import 'package:caredio_frontend/features/patient/record/seizure_log/routes/seizure_log_route.dart';
+import 'package:caredio_frontend/features/patient/setting/emergency_contact/routes/emergency_contact_route.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
