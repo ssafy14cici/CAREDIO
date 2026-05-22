@@ -31,7 +31,7 @@ class BookmarkPanelState extends State<BookmarkPanel> {
         setState(() => _bookmarks = res.data['data']['bookmarks'] ?? []);
       }
     } catch (e) {
-      print('[Bookmark] 조회 오류: $e');
+      debugPrint('[Bookmark] 조회 오류: $e');
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -42,7 +42,7 @@ class BookmarkPanelState extends State<BookmarkPanel> {
       await dio.delete('/api/v1/bookmarks/$bookmarkId');
       await fetch();
     } catch (e) {
-      print('[Bookmark] 삭제 오류: $e');
+      debugPrint('[Bookmark] 삭제 오류: $e');
     }
   }
 
@@ -90,7 +90,7 @@ class BookmarkPanelState extends State<BookmarkPanel> {
                 );
                 await fetch();
               } catch (e) {
-                print('[Bookmark] 수정 오류: $e');
+                debugPrint('[Bookmark] 수정 오류: $e');
               }
             },
             child: const Text('저장', style: TextStyle(color: Colors.white)),
@@ -180,7 +180,7 @@ class BookmarkPanelState extends State<BookmarkPanel> {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: _bookmarks.length,
-              separatorBuilder: (_, __) => const Divider(height: 1),
+              separatorBuilder: (_, _) => const Divider(height: 1),
               itemBuilder: (context, i) {
                 final bm = _bookmarks[i];
                 return Padding(

@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'package:caredio_frontend/core/contants/auth_constants.dart';
 import 'package:caredio_frontend/features/auth/auth_service.dart';
-import 'package:caredio_frontend/features/auth/auth_token.dart';
 import 'package:caredio_frontend/shared/dio/dio_client.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -59,7 +58,7 @@ class _LoginDesktopScreenState extends State<LoginDesktopScreen> {
     setState(() {
       _isLoading = true;
     });
-
+    final router = GoRouter.of(context);
     try {
       final codeVerifier = generateCodeVerifier();
       final codeChallenge = generateCodeChallenge(codeVerifier);
@@ -103,12 +102,12 @@ class _LoginDesktopScreenState extends State<LoginDesktopScreen> {
         // // API 테스트
         try {
           final response = await dio.get('/api/v1/auth/me');
-          print('유저 정보: ${response.data}');
+          debugPrint('유저 정보: ${response.data}');
         } catch (e) {
-          print('API 호출 실패: $e');
+          debugPrint('API 호출 실패: $e');
         }
-
-        context.go('/patients');
+        if (!mounted) return;
+        router.go('/patients');
       }
     } catch (e) {
       debugPrint('Login error: $e');
@@ -140,7 +139,7 @@ class _LoginDesktopScreenState extends State<LoginDesktopScreen> {
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.1),
+                color: Colors.black.withValues(alpha: 0.1),
                 blurRadius: 20,
                 offset: const Offset(0, 10),
               ),

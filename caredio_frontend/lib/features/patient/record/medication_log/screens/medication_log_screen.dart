@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 class MedicationLogScreen extends StatefulWidget {
   const MedicationLogScreen({super.key});
@@ -71,7 +70,7 @@ class _MedicationLogScreenState extends State<MedicationLogScreen> {
     String formattedDate = combinedDateTime.toIso8601String();
 
     if (!formattedDate.contains('Z') && !formattedDate.contains('+')) {
-      formattedDate = "${formattedDate}+09:00"; // 한국 표준시 기준
+      formattedDate = "$formattedDate+09:00"; // 한국 표준시 기준
     }
 
     final Map<String, dynamic> requestData = {
@@ -82,7 +81,7 @@ class _MedicationLogScreenState extends State<MedicationLogScreen> {
       "note": note.isEmpty ? null : note,
     };
 
-    print("전송 데이터: $requestData");
+    debugPrint("전송 데이터: $requestData");
     try {
       await dio.post('/api/v1/medication-diary/', data: requestData);
 
@@ -172,8 +171,9 @@ class _MedicationLogScreenState extends State<MedicationLogScreen> {
                             );
                           },
                         );
-                        if (picked != null)
+                        if (picked != null) {
                           setState(() => selectedTime = picked);
+                        }
                       },
                     ),
                     const SizedBox(height: 32),

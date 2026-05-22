@@ -82,8 +82,8 @@ class _LoginMobileScreenState extends State<LoginMobileScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.pptMain,
                   foregroundColor: Colors.white,
-                  disabledBackgroundColor: AppColors.pptMain.withOpacity(
-                    0.6,
+                  disabledBackgroundColor: AppColors.pptMain.withValues(
+                    alpha: 0.6,
                   ), // 비활성화 색상
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
