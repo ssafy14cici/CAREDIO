@@ -5,7 +5,6 @@ from worker.celery_app import celery_app
 from packages.core.audit.audit_log import insert_audit_log
 from packages.core.audit.constants import AuditResult
 from packages.core.audit.log_helper import celery_step, get_today_celery_log_filename, task_audit_log
-from packages.core.realtime_events import publish_active_session_changed, publish_patient_event
 from packages.db.session import SessionLocal
 from packages.db.models.recording import RecordSession, RecordSessionStatusEnum, Signal
 from packages.db.crud.caredio import update_session
@@ -143,14 +142,5 @@ def mark_session_timeout(session_id: int):
             last_seen_at=last_seen_at,
             last_seen_source=last_seen_source,
         )
-        publish_patient_event(
-            patient_id=session.patient_id,
-            event_type="SESSION_TIMEOUT",
-            data={
-                "session_id": session_id,
-                "session_status": RecordSessionStatusEnum.TIMEOUT.value,
-            },
-        )
-        publish_active_session_changed(db, session.patient_id, reason="SESSION_TIMEOUT")
     finally:
         db.close()
