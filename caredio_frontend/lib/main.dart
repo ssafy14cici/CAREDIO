@@ -4,7 +4,6 @@ import 'package:local_notifier/local_notifier.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:caredio_frontend/core/deeplink/deeplink_service.dart';
 import 'package:caredio_frontend/features/auth/auth_service.dart';
-import 'package:caredio_frontend/features/auth/auth_token.dart';
 import 'package:caredio_frontend/shared/dio/dio_client.dart';
 import 'package:flutter/material.dart';
 import 'routes/app_router.dart';

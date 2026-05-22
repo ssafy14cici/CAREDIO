@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:local_notifier/local_notifier.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 import 'package:window_manager/window_manager.dart';
-import '../widgets/patient_card.dart';
 import 'package:go_router/go_router.dart';
 
 Future<dynamic> fetchPatientLists() async {
@@ -17,7 +16,7 @@ Future<dynamic> fetchPatientLists() async {
     final response = await dio.get('/api/v1/assignments');
     return response.data;
   } catch (e) {
-    print('Error fetching data: $e');
+    debugPrint('Error fetching data: $e');
     return null;
   }
 }
@@ -27,7 +26,7 @@ Future<dynamic> fetchAlerts() async {
     final response = await dio.get('/api/v1/alerts');
     return response.data;
   } catch (e) {
-    print('Error fetching alerts: $e');
+    debugPrint('Error fetching alerts: $e');
     return null;
   }
 }
@@ -36,7 +35,7 @@ Future<void> markAlertAsRead(int alertId) async {
   try {
     await dio.patch('/api/v1/alerts/$alertId/read');
   } catch (e) {
-    print('읽음 처리 실패: $e');
+    debugPrint('읽음 처리 실패: $e');
   }
 }
 
@@ -131,7 +130,7 @@ class _PatientListScreenState extends State<PatientListScreen> {
       final token = AuthToken.instance.accessToken;
 
       if (doctorId == null || token == null) {
-        print('WebSocket 연결 실패: doctor_id 또는 token 없음');
+        debugPrint('WebSocket 연결 실패: doctor_id 또는 token 없음');
         return;
       }
 
@@ -142,7 +141,7 @@ class _PatientListScreenState extends State<PatientListScreen> {
         ),
       );
     } catch (e) {
-      print('WebSocket 연결 준비 실패: $e');
+      debugPrint('WebSocket 연결 준비 실패: $e');
       return;
     }
 
@@ -155,7 +154,7 @@ class _PatientListScreenState extends State<PatientListScreen> {
 
           // 연결 직후 snapshot
           if (eventType == 'DOCTOR_SNAPSHOT') {
-            print('doctor snapshot 수신');
+            debugPrint('doctor snapshot 수신');
           }
 
           // 새 알림
@@ -216,16 +215,16 @@ class _PatientListScreenState extends State<PatientListScreen> {
             });
           }
         } catch (e) {
-          print('웹소켓 파싱 오류: $e');
+          debugPrint('웹소켓 파싱 오류: $e');
         }
       },
 
       onError: (e) {
-        print('웹소켓 오류: $e');
+        debugPrint('웹소켓 오류: $e');
       },
 
       onDone: () async {
-        print('웹소켓 연결 종료 — 재연결 시도');
+        debugPrint('웹소켓 연결 종료 — 재연결 시도');
         await Future.delayed(const Duration(seconds: 2));
         if (mounted) _connectAlertSocket();
       },
@@ -242,11 +241,6 @@ class _PatientListScreenState extends State<PatientListScreen> {
       final name = p['name']?.toString().toLowerCase() ?? '';
       return name.contains(query.toLowerCase());
     }).toList();
-
-    final unreadCount = groupedAlerts.values
-        .expand((e) => e)
-        .where((a) => a['read_at'] == null)
-        .length;
 
     final uniquePatients = {
       for (var p in filteredPatients) p['patient_id'].toString(): p,
@@ -501,7 +495,9 @@ class _PatientListScreenState extends State<PatientListScreen> {
                                       boxShadow: [
                                         BoxShadow(
                                           blurRadius: 10,
-                                          color: Colors.black.withOpacity(0.04),
+                                          color: Colors.black.withValues(
+                                            alpha: 0.04,
+                                          ),
                                         ),
                                       ],
                                     ),
@@ -561,12 +557,12 @@ class _PatientListScreenState extends State<PatientListScreen> {
                                                       backgroundColor:
                                                           hasCritical
                                                           ? AppColors.logoRed
-                                                                .withOpacity(
-                                                                  0.12,
+                                                                .withValues(
+                                                                  alpha: 0.12,
                                                                 )
                                                           : AppColors.pptSkyBlue
-                                                                .withOpacity(
-                                                                  0.12,
+                                                                .withValues(
+                                                                  alpha: 0.12,
                                                                 ),
 
                                                       child: Icon(
@@ -658,6 +654,92 @@ class _PatientListScreenState extends State<PatientListScreen> {
                                                         ),
                                                       ),
 
+                                                trailing: Row(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+
+                                                  children: [
+                                                    InkWell(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            8,
+                                                          ),
+
+                                                      onTap: () {
+                                                        context.goNamed(
+                                                          'detail',
+                                                          pathParameters: {
+                                                            'id': patientId,
+                                                          },
+                                                        );
+                                                      },
+
+                                                      child: Container(
+                                                        padding:
+                                                            const EdgeInsets.symmetric(
+                                                              horizontal: 10,
+                                                              vertical: 6,
+                                                            ),
+
+                                                        decoration: BoxDecoration(
+                                                          color: AppColors
+                                                              .pptMain
+                                                              .withValues(
+                                                                alpha: 0.08,
+                                                              ),
+                                                          borderRadius:
+                                                              BorderRadius.circular(
+                                                                10,
+                                                              ),
+                                                        ),
+
+                                                        child: const Row(
+                                                          children: [
+                                                            Text(
+                                                              '상세보기',
+
+                                                              style: TextStyle(
+                                                                fontSize: 12,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w600,
+                                                                color: AppColors
+                                                                    .pptMain,
+                                                              ),
+                                                            ),
+
+                                                            SizedBox(width: 4),
+
+                                                            Icon(
+                                                              Icons.open_in_new,
+                                                              size: 16,
+                                                              color: AppColors
+                                                                  .pptMain,
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      ),
+                                                    ),
+
+                                                    const SizedBox(width: 8),
+
+                                                    AnimatedRotation(
+                                                      turns:
+                                                          expandedPatients
+                                                              .contains(
+                                                                patientId,
+                                                              )
+                                                          ? 0.5
+                                                          : 0,
+                                                      duration: const Duration(
+                                                        milliseconds: 200,
+                                                      ),
+                                                      child: const Icon(
+                                                        Icons.expand_more,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
                                                 children: [
                                                   if (patientAlerts.isNotEmpty)
                                                     ...patientAlerts.map((
@@ -702,7 +784,10 @@ class _PatientListScreenState extends State<PatientListScreen> {
                                                                 DateTime.now()
                                                                     .toIso8601String();
                                                           });
-
+                                                          if (!context
+                                                              .mounted) {
+                                                            return;
+                                                          }
                                                           context.goNamed(
                                                             'detail',
                                                             pathParameters: {
@@ -742,13 +827,15 @@ class _PatientListScreenState extends State<PatientListScreen> {
                                                               color: isCritical
                                                                   ? AppColors
                                                                         .logoRed
-                                                                        .withOpacity(
-                                                                          0.06,
+                                                                        .withValues(
+                                                                          alpha:
+                                                                              0.06,
                                                                         )
                                                                   : Colors
                                                                         .orange
-                                                                        .withOpacity(
-                                                                          0.06,
+                                                                        .withValues(
+                                                                          alpha:
+                                                                              0.06,
                                                                         ),
                                                             ),
 
@@ -843,92 +930,6 @@ class _PatientListScreenState extends State<PatientListScreen> {
                                                       ),
                                                     ),
                                                 ],
-                                                trailing: Row(
-                                                  mainAxisSize:
-                                                      MainAxisSize.min,
-
-                                                  children: [
-                                                    InkWell(
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                            8,
-                                                          ),
-
-                                                      onTap: () {
-                                                        context.goNamed(
-                                                          'detail',
-                                                          pathParameters: {
-                                                            'id': patientId,
-                                                          },
-                                                        );
-                                                      },
-
-                                                      child: Container(
-                                                        padding:
-                                                            const EdgeInsets.symmetric(
-                                                              horizontal: 10,
-                                                              vertical: 6,
-                                                            ),
-
-                                                        decoration: BoxDecoration(
-                                                          color: AppColors
-                                                              .pptMain
-                                                              .withOpacity(
-                                                                0.08,
-                                                              ),
-                                                          borderRadius:
-                                                              BorderRadius.circular(
-                                                                10,
-                                                              ),
-                                                        ),
-
-                                                        child: const Row(
-                                                          children: [
-                                                            Text(
-                                                              '상세보기',
-
-                                                              style: TextStyle(
-                                                                fontSize: 12,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w600,
-                                                                color: AppColors
-                                                                    .pptMain,
-                                                              ),
-                                                            ),
-
-                                                            SizedBox(width: 4),
-
-                                                            Icon(
-                                                              Icons.open_in_new,
-                                                              size: 16,
-                                                              color: AppColors
-                                                                  .pptMain,
-                                                            ),
-                                                          ],
-                                                        ),
-                                                      ),
-                                                    ),
-
-                                                    const SizedBox(width: 8),
-
-                                                    AnimatedRotation(
-                                                      turns:
-                                                          expandedPatients
-                                                              .contains(
-                                                                patientId,
-                                                              )
-                                                          ? 0.5
-                                                          : 0,
-                                                      duration: const Duration(
-                                                        milliseconds: 200,
-                                                      ),
-                                                      child: const Icon(
-                                                        Icons.expand_more,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
                                               ),
                                             ),
                                           ),
