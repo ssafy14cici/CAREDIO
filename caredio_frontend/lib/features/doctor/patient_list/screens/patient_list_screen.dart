@@ -242,11 +242,6 @@ class _PatientListScreenState extends State<PatientListScreen> {
       return name.contains(query.toLowerCase());
     }).toList();
 
-    final unreadCount = groupedAlerts.values
-        .expand((e) => e)
-        .where((a) => a['read_at'] == null)
-        .length;
-
     final uniquePatients = {
       for (var p in filteredPatients) p['patient_id'].toString(): p,
     }.values.toList();

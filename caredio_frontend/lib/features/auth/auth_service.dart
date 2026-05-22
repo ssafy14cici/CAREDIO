@@ -57,9 +57,6 @@ Future<Map<String, dynamic>?> handleAuthorizationCode(
 
   if (response.statusCode == 200) {
     final tokens = jsonDecode(response.body) as Map<String, dynamic>;
-    if (tokens == null) {
-      throw Exception('토큰 발급 실패');
-    }
 
     final accessToken = tokens['access_token'] as String;
     final refreshToken = tokens['refresh_token'] as String;
