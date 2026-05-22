@@ -1,4 +1,4 @@
-import 'package:caredio_frontend/features/patient/layout/AppPageLayout.dart';
+import 'package:caredio_frontend/features/patient/layout/app_page_layout.dart';
 import 'package:caredio_frontend/features/patient/record/models/diary_model.dart';
 import 'package:caredio_frontend/features/patient/record/widgets/record_date_picker.dart';
 import 'package:caredio_frontend/shared/dio/dio_client.dart';

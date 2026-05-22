@@ -1,7 +1,7 @@
 import 'package:caredio_frontend/features/auth/auth_service.dart';
 import 'package:caredio_frontend/features/patient/csv_upload/widgets/graph.dart';
-import 'package:caredio_frontend/features/patient/layout/AppPageLayout.dart';
-import 'package:caredio_frontend/features/patient/model/csv_upload_model.dart';
+import 'package:caredio_frontend/features/patient/layout/app_page_layout.dart';
+import 'package:caredio_frontend/features/patient/models/csv_upload_model.dart';
 import 'package:caredio_frontend/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
