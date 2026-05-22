@@ -66,6 +66,7 @@ class DesktopLayout extends StatelessWidget {
                     child: ElevatedButton(
                       onPressed: () async {
                         await logout();
+                        if (!context.mounted) return;
                         Navigator.of(context).pop();
                         if (context.mounted) context.go('/');
                       },

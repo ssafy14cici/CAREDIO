@@ -221,6 +221,7 @@ class _SettingScreenState extends State<SettingScreen> {
               TextButton(
                 onPressed: () async {
                   await logout();
+                  if (!context.mounted) return;
                   Navigator.of(context).pop();
                   context.go('/');
                 },

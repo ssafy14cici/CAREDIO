@@ -107,7 +107,7 @@ class _LoginDesktopScreenState extends State<LoginDesktopScreen> {
         } catch (e) {
           print('API 호출 실패: $e');
         }
-
+        if (!context.mounted) return;
         context.go('/patients');
       }
     } catch (e) {

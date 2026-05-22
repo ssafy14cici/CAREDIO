@@ -443,6 +443,7 @@ class _RecordScreenState extends State<RecordScreen> {
                     }
 
                     if (entry.diaryType == 'medicine') {
+                      if (!context.mounted) return;
                       final deletedMedicine = await context.push(
                         '/diary/medicine/${entry.id}',
                       );
