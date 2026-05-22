@@ -1,5 +1,5 @@
 import 'dart:math';
-import 'package:caredio_frontend/features/doctor/model/patient_detail_model.dart';
+import 'package:caredio_frontend/features/doctor/models/patient_detail_model.dart';
 import 'package:caredio_frontend/shared/dio/dio_client.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';

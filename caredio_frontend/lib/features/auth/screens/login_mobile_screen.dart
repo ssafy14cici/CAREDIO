@@ -4,14 +4,14 @@ import 'package:caredio_frontend/core/contants/auth_constants.dart';
 import 'package:caredio_frontend/features/auth/auth_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-class LoginMobile extends StatefulWidget {
-  const LoginMobile({super.key});
+class LoginMobileScreen extends StatefulWidget {
+  const LoginMobileScreen({super.key});
 
   @override
-  State<LoginMobile> createState() => _LoginMobileState();
+  State<LoginMobileScreen> createState() => _LoginMobileScreenState();
 }
 
-class _LoginMobileState extends State<LoginMobile> {
+class _LoginMobileScreenState extends State<LoginMobileScreen> {
   bool _isLoading = false;
 
   void _cancelLogin() {
