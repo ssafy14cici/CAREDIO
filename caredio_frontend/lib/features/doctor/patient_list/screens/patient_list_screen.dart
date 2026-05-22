@@ -501,7 +501,9 @@ class _PatientListScreenState extends State<PatientListScreen> {
                                       boxShadow: [
                                         BoxShadow(
                                           blurRadius: 10,
-                                          color: Colors.black.withOpacity(0.04),
+                                          color: Colors.black.withValues(
+                                            alpha: 0.04,
+                                          ),
                                         ),
                                       ],
                                     ),
@@ -561,12 +563,12 @@ class _PatientListScreenState extends State<PatientListScreen> {
                                                       backgroundColor:
                                                           hasCritical
                                                           ? AppColors.logoRed
-                                                                .withOpacity(
-                                                                  0.12,
+                                                                .withValues(
+                                                                  alpha: 0.12,
                                                                 )
                                                           : AppColors.pptSkyBlue
-                                                                .withOpacity(
-                                                                  0.12,
+                                                                .withValues(
+                                                                  alpha: 0.12,
                                                                 ),
 
                                                       child: Icon(
@@ -702,7 +704,8 @@ class _PatientListScreenState extends State<PatientListScreen> {
                                                                 DateTime.now()
                                                                     .toIso8601String();
                                                           });
-
+                                                          if (!context.mounted)
+                                                            return;
                                                           context.goNamed(
                                                             'detail',
                                                             pathParameters: {
@@ -742,13 +745,15 @@ class _PatientListScreenState extends State<PatientListScreen> {
                                                               color: isCritical
                                                                   ? AppColors
                                                                         .logoRed
-                                                                        .withOpacity(
-                                                                          0.06,
+                                                                        .withValues(
+                                                                          alpha:
+                                                                              0.06,
                                                                         )
                                                                   : Colors
                                                                         .orange
-                                                                        .withOpacity(
-                                                                          0.06,
+                                                                        .withValues(
+                                                                          alpha:
+                                                                              0.06,
                                                                         ),
                                                             ),
 
@@ -873,8 +878,8 @@ class _PatientListScreenState extends State<PatientListScreen> {
                                                         decoration: BoxDecoration(
                                                           color: AppColors
                                                               .pptMain
-                                                              .withOpacity(
-                                                                0.08,
+                                                              .withValues(
+                                                                alpha: 0.08,
                                                               ),
                                                           borderRadius:
                                                               BorderRadius.circular(

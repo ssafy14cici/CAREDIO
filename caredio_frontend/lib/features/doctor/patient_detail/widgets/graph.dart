@@ -298,7 +298,9 @@ class _GraphState extends State<Graph> {
                         VerticalRangeAnnotation(
                           x1: _startX!,
                           x2: _endX!,
-                          color: const Color(0xFF005FAA).withOpacity(0.15),
+                          color: const Color(
+                            0xFF005FAA,
+                          ).withValues(alpha: 0.15),
                         ),
                       ],
                     )
@@ -351,7 +353,7 @@ class _GraphState extends State<Graph> {
                   dotData: const FlDotData(show: false),
                   belowBarData: BarAreaData(
                     show: true,
-                    color: Colors.blue.withOpacity(0.1),
+                    color: Colors.blue.withValues(alpha: 0.1),
                   ),
                 ),
               ],
