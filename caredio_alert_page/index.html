@@ -1,0 +1,282 @@
+﻿<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Caredio Alert</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f8f4;
+      --ink: #182018;
+      --muted: #5f685d;
+      --line: #d8dfd4;
+      --accent: #c4372f;
+      --accent-dark: #8e221c;
+      --surface: #ffffff;
+      --map-bg: #dfe8dc;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+    }
+
+    main {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: minmax(360px, 62vh) auto;
+    }
+
+    .map-wrap {
+      position: relative;
+      min-height: 360px;
+      background: var(--map-bg);
+      border-bottom: 1px solid var(--line);
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      min-height: 360px;
+      border: 0;
+      display: block;
+    }
+
+    .pin {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 18px;
+      height: 18px;
+      border-radius: 50% 50% 50% 0;
+      background: var(--accent);
+      transform: translate(-50%, -100%) rotate(-45deg);
+      box-shadow: 0 8px 18px rgba(142, 34, 28, 0.3);
+      pointer-events: none;
+    }
+
+    .pin::after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    .content {
+      width: min(920px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 36px;
+      display: grid;
+      gap: 20px;
+    }
+
+    header {
+      display: grid;
+      gap: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 5vw, 44px);
+      line-height: 1.08;
+      font-weight: 780;
+    }
+
+    .summary {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    dl {
+      margin: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--line);
+    }
+
+    .item {
+      min-width: 0;
+      background: var(--surface);
+      padding: 16px;
+    }
+
+    dt {
+      margin: 0 0 6px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    dd {
+      margin: 0;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      font-size: 17px;
+      font-weight: 720;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    a.button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 740;
+    }
+
+    a.button.secondary {
+      background: transparent;
+      color: var(--accent-dark);
+      border: 1px solid var(--accent-dark);
+    }
+
+    .error {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .error h1 {
+      font-size: 28px;
+    }
+
+    @media (max-width: 720px) {
+      main {
+        grid-template-rows: minmax(320px, 54vh) auto;
+      }
+
+      iframe,
+      .map-wrap {
+        min-height: 320px;
+      }
+
+      dl {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="page" hidden>
+    <section class="map-wrap" aria-label="환자 위치 지도">
+      <iframe id="map" title="환자 위치 지도" loading="eager" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <div class="pin" aria-hidden="true"></div>
+    </section>
+
+    <section class="content">
+      <header>
+        <h1>Caredio Alert</h1>
+        <p class="summary">응급 알림 위치와 발생 시간입니다.</p>
+      </header>
+
+      <dl>
+        <div class="item">
+          <dt>위도</dt>
+          <dd id="latText"></dd>
+        </div>
+        <div class="item">
+          <dt>경도</dt>
+          <dd id="lngText"></dd>
+        </div>
+        <div class="item">
+          <dt>발생 시간</dt>
+          <dd id="timeText"></dd>
+        </div>
+      </dl>
+
+      <div class="actions">
+        <a class="button" id="mapLink" target="_blank" rel="noreferrer">지도 앱에서 열기</a>
+        <a class="button secondary" id="copyLink" href="#">좌표 복사</a>
+      </div>
+    </section>
+  </main>
+
+  <section class="error" id="error" hidden>
+    <div>
+      <h1>위치 정보를 확인할 수 없습니다.</h1>
+      <p class="summary">SMS 링크의 위도, 경도, 시간 값을 다시 확인해 주세요.</p>
+    </div>
+  </section>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const lat = Number(params.get("lat") ?? params.get("latitude"));
+    const lng = Number(params.get("lng") ?? params.get("longitude"));
+    const time = params.get("time") ?? params.get("occurred_at") ?? "";
+
+    const validLocation = Number.isFinite(lat) && Number.isFinite(lng)
+      && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+
+    if (!validLocation || !time) {
+      document.getElementById("error").hidden = false;
+    } else {
+      const page = document.getElementById("page");
+      const map = document.getElementById("map");
+      const mapLink = document.getElementById("mapLink");
+      const copyLink = document.getElementById("copyLink");
+      const delta = 0.01;
+      const bbox = [lng - delta, lat - delta, lng + delta, lat + delta].join(",");
+      const mapParams = new URLSearchParams({ bbox, layer: "mapnik", marker: `${lat},${lng}` });
+      const openStreetMapUrl = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=16/${lat}/${lng}`;
+
+      map.src = `https://www.openstreetmap.org/export/embed.html?${mapParams.toString()}`;
+      mapLink.href = openStreetMapUrl;
+      document.getElementById("latText").textContent = lat.toFixed(6);
+      document.getElementById("lngText").textContent = lng.toFixed(6);
+      document.getElementById("timeText").textContent = formatTime(time);
+      copyLink.addEventListener("click", async (event) => {
+        event.preventDefault();
+        const text = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+        try {
+          await navigator.clipboard.writeText(text);
+          copyLink.textContent = "복사됨";
+          setTimeout(() => { copyLink.textContent = "좌표 복사"; }, 1400);
+        } catch (_) {
+          window.prompt("좌표", text);
+        }
+      });
+      page.hidden = false;
+    }
+
+    function formatTime(value) {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) {
+        return value;
+      }
+      return new Intl.DateTimeFormat("ko-KR", {
+        dateStyle: "medium",
+        timeStyle: "medium",
+        timeZoneName: "short",
+      }).format(date);
+    }
+  </script>
+</body>
+</html>

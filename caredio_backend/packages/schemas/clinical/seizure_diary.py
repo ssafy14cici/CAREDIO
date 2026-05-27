@@ -112,36 +112,10 @@ class SeizureDiaryResponse(BaseModel):
     created_at: datetime
 
 
-class SeizureDiaryItemResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    start_at: datetime
-    duration_sec: int
-    category: str
-    seizure_type: str
-    intensity: str
-    is_warning: bool
-    created_at: datetime
-
-
-class SeizureDiaryListData(BaseModel):
-    total: int
-    page: int
-    size: int
-    items: list[SeizureDiaryItemResponse]
-
-
 class SeizureDiaryCreateEnvelope(BaseModel):
     status: str
     message: str
     data: SeizureDiaryResponse
-
-
-class SeizureDiaryListEnvelope(BaseModel):
-    status: str
-    message: str
-    data: SeizureDiaryListData
 
 
 class SeizureDiaryDetailEnvelope(BaseModel):

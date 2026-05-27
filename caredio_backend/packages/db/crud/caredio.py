@@ -3,7 +3,7 @@ from typing import Optional, Any
 
 from sqlalchemy.orm import Session
 
-from ..models.recording import RecordSession, Batch, Preprocessing, Signal, BatchSignal
+from ..models.recording import Batch, BatchSignal, Preprocessing, RecordSession, RecordSessionStatusEnum, Signal
 from ..models.analysis import Feature, PredictResult, PredictFeature
 from ..models.alert import Alert
 from ..models.user import Patient
@@ -33,7 +33,7 @@ def create_session(
         fs=fs,
         upload_type=upload_type,
         start_at=datetime.now(timezone.utc),
-        status="RECORDING",
+        status=RecordSessionStatusEnum.RECORDING.value,
         file_path="",
     )
     return _commit(db, obj)
@@ -43,18 +43,43 @@ def get_session(db: Session, session_id: int) -> Optional[RecordSession]:
     return db.query(RecordSession).filter(RecordSession.id == session_id).first()
 
 
-def get_active_session_by_patient(db: Session, patient_id: int) -> Optional[RecordSession]:
-    latest_session = (
+ACTIVE_RECORDING_SESSION_STATUSES = {
+    RecordSessionStatusEnum.RECORDING.value,
+    RecordSessionStatusEnum.TIMEOUT.value,
+    RecordSessionStatusEnum.TIMEOUT_PROCESSING.value,
+}
+
+START_BLOCKING_SESSION_STATUSES = ACTIVE_RECORDING_SESSION_STATUSES | {
+    RecordSessionStatusEnum.SUPERSEDING.value,
+}
+
+
+def _get_latest_session_by_patient(db: Session, patient_id: int) -> Optional[RecordSession]:
+    return (
         db.query(RecordSession)
         .filter(RecordSession.patient_id == patient_id)
         .order_by(RecordSession.created_at.desc())
         .first()
     )
 
+
+def get_active_recording_session_by_patient(db: Session, patient_id: int) -> Optional[RecordSession]:
+    latest_session = _get_latest_session_by_patient(db, patient_id)
     if latest_session is None:
         return None
 
-    if latest_session.status in ("RECORDING", "TIMEOUT", "TIMEOUT_PROCESSING"):
+    if latest_session.status in ACTIVE_RECORDING_SESSION_STATUSES:
+        return latest_session
+
+    return None
+
+
+def get_session_blocking_start_by_patient(db: Session, patient_id: int) -> Optional[RecordSession]:
+    latest_session = _get_latest_session_by_patient(db, patient_id)
+    if latest_session is None:
+        return None
+
+    if latest_session.status in START_BLOCKING_SESSION_STATUSES:
         return latest_session
 
     return None
@@ -203,6 +228,27 @@ def get_patient_by_keycloak_id(db: Session, keycloak_id: str) -> Optional[Patien
     )
 
 
+def create_system_alert(
+    db: Session,
+    doctor_id: int,
+    patient_id: int,
+    title: str,
+    message: str,
+    level: str = "WARNING",
+) -> Alert:
+    obj = Alert(
+        doctor_id=doctor_id,
+        patient_id=patient_id,
+        alert_type="SYSTEM",
+        alert_level=level,
+        title=title,
+        message=message,
+        triggered_at=datetime.now(timezone.utc),
+        status="CREATED",
+    )
+    return _commit(db, obj)
+
+
 def create_alert(
     db: Session,
     doctor_id: int,
@@ -223,6 +269,40 @@ def create_alert(
     return _commit(db, obj)
 
 
+def get_active_sessions_by_doctor(db: Session, doctor_id: int) -> list[RecordSession]:
+    return (
+        db.query(RecordSession)
+        .join(Patient, RecordSession.patient_id == Patient.id)
+        .filter(
+            Patient.doctor_id == doctor_id,
+            RecordSession.status.in_([
+                RecordSessionStatusEnum.RECORDING.value,
+                RecordSessionStatusEnum.TIMEOUT.value,
+                RecordSessionStatusEnum.TIMEOUT_PROCESSING.value,
+            ]),
+        )
+        .all()
+    )
+
+
+def get_alerts_by_doctor(db: Session, doctor_id: int, status: str | None = None) -> list[Alert]:
+    q = db.query(Alert).filter(Alert.doctor_id == doctor_id, Alert.deleted_at.is_(None))
+    if status:
+        q = q.filter(Alert.status == status)
+    return q.order_by(Alert.triggered_at.desc()).all()
+
+
+def mark_alert_read(db: Session, alert_id: int, doctor_id: int) -> Alert | None:
+    alert = db.query(Alert).filter(Alert.id == alert_id, Alert.doctor_id == doctor_id, Alert.deleted_at.is_(None)).first()
+    if not alert:
+        return None
+    alert.status = "READ"
+    alert.read_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(alert)
+    return alert
+
+
 def create_lost_signal(db: Session, batch_id: int, seq_no: int, session_id: int, segment_seconds: int = 10) -> Signal:
     """누락 seq_no에 대한 LOST placeholder Signal + BatchSignal 생성."""
     obj = Signal(session_id=session_id, seq_no=seq_no, duration=segment_seconds, status="LOST")
@@ -238,6 +318,26 @@ def create_lost_signal(db: Session, batch_id: int, seq_no: int, session_id: int,
     db.commit()
     db.refresh(obj)
     return obj
+
+
+def bulk_create_lost_signals(
+    db: Session, batch_id: int, seq_nos: list[int], session_id: int, segment_seconds: int = 10
+) -> None:
+    """누락 구간 전체를 단일 트랜잭션으로 LOST placeholder 일괄 생성."""
+    if not seq_nos:
+        return
+    now = datetime.now(timezone.utc)
+    signals = [
+        Signal(session_id=session_id, seq_no=seq, duration=segment_seconds, status="LOST")
+        for seq in seq_nos
+    ]
+    db.add_all(signals)
+    db.flush()  # signal id 일괄 확보
+    db.add_all([
+        BatchSignal(signal_id=s.id, batch_id=batch_id, seq_no=s.seq_no, created_at=now)
+        for s in signals
+    ])
+    db.commit()
 
 
 
@@ -284,6 +384,7 @@ def create_signal_with_batch(
     file_path: Optional[str] = None,
     hash_value: Optional[str] = None,
     send_at: Optional[datetime] = None,
+    received_at: Optional[datetime] = None,
     status: str = "BUFFERED",
 ) -> tuple[Signal, Batch]:
     if start_at is not None:
@@ -292,6 +393,8 @@ def create_signal_with_batch(
         end_at = ensure_aware_utc(end_at, field_name="end_at")
     if send_at is not None:
         send_at = ensure_aware_utc(send_at, field_name="send_at")
+    if received_at is not None:
+        received_at = ensure_aware_utc(received_at, field_name="received_at")
 
     signal = Signal(
         session_id=session_id,
@@ -302,6 +405,7 @@ def create_signal_with_batch(
         file_path=file_path,
         hash=hash_value,
         send_at=send_at,
+        received_at=received_at,
         status=status,
     )
     batch = Batch(
@@ -331,6 +435,7 @@ def create_signal(
     file_path: Optional[str] = None,
     hash_value: Optional[str] = None,
     send_at: Optional[datetime] = None,
+    received_at: Optional[datetime] = None,
 ) -> Signal:
     if start_at is not None:
         start_at = ensure_aware_utc(start_at, field_name="start_at")
@@ -338,6 +443,8 @@ def create_signal(
         end_at = ensure_aware_utc(end_at, field_name="end_at")
     if send_at is not None:
         send_at = ensure_aware_utc(send_at, field_name="send_at")
+    if received_at is not None:
+        received_at = ensure_aware_utc(received_at, field_name="received_at")
 
     obj = Signal(
         session_id=session_id,
@@ -348,6 +455,7 @@ def create_signal(
         file_path=file_path,
         hash=hash_value,
         send_at=send_at,
+        received_at=received_at,
         status="BUFFERED",
     )
     return _commit(db, obj)

@@ -8,10 +8,11 @@ from typing import List, Dict, Any, Optional
 
 
 from packages.core.config import settings
+from packages.core.audit.log_helper import celery_step
 import packages.db.base
 
 
-log = structlog.get_logger()
+TASK_NAME = "worker.ai.main"
 
 
 
@@ -46,12 +47,7 @@ def extract_hrv_from_signal(
         recording_id=recording_id,
     )
 
-    log.info(
-        "ai_main",
-        step="extract_hrv_start",
-        recording_id=recording_id,
-        start_seq_no=start_seq_no,
-    )
+    celery_step("extract_hrv_start", task_name=TASK_NAME, recording_id=recording_id, start_seq_no=start_seq_no)
 
     # -----------------------------------------------------------
     # 1. extract_hrv
@@ -63,24 +59,12 @@ def extract_hrv_from_signal(
 
     # 전처리 실패 확인 (치명적 오류)
     if hrv_feature is None:
-        log.error(
-            "ai_main",
-            step="extract_hrv_fail",
-            recording_id=recording_id,
-            start_seq_no=start_seq_no,
-            reason="hrv_feature_is_none",
-        )
+        celery_step("extract_hrv_fail", task_name=TASK_NAME, level="error", recording_id=recording_id, start_seq_no=start_seq_no, reason="hrv_feature_is_none")
         return None
 
     # -----------------------------------------------------------
     # 2. 작업 완료 로깅
-    log.info(
-        "ai_main",
-        step="extract_hrv_complete",
-        recording_id=recording_id,
-        start_seq_no=start_seq_no,
-        # job_duration=f"{jog_duration:.3f}",
-    )
+    celery_step("extract_hrv_complete", task_name=TASK_NAME, recording_id=recording_id, start_seq_no=start_seq_no)
     return hrv_feature
 
 
@@ -110,12 +94,7 @@ def predict_score(
         recording_id=recording_id,
     )
 
-    log.info(
-        "ai_main",
-        step="predict_score_start",
-        recording_id=recording_id,
-        start_hrv_id=start_hrv_id,
-    )
+    celery_step("predict_score_start", task_name=TASK_NAME, recording_id=recording_id, start_hrv_id=start_hrv_id)
 
     # -----------------------------------------------------------
     # Predict score
@@ -125,25 +104,13 @@ def predict_score(
 
 
     if pred_score is None:
-        log.error(
-            "ai_main",
-            step="predict_score_failed",
-            recording_id=recording_id,
-            start_hrv_id=start_hrv_id,
-        )
+        celery_step("predict_score_failed", task_name=TASK_NAME, level="error", recording_id=recording_id, start_hrv_id=start_hrv_id)
         return None    # 추론 실패
 
 
     # -----------------------------------------------------------
     # 작업 완료 로깅
-    log.info(
-        "ai_main",
-        step="predict_score_success",
-        recording_id=recording_id,
-        start_hrv_id=start_hrv_id,
-        pred_score=pred_score,
-        # job_duration=f"{job_duration:.3f}",
-    )
+    celery_step("predict_score_success", task_name=TASK_NAME, recording_id=recording_id, start_hrv_id=start_hrv_id, pred_score=pred_score)
     return pred_score
 
 

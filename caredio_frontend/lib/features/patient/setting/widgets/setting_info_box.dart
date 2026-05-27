@@ -1,3 +1,4 @@
+import 'package:caredio_frontend/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class SettingInfoBox extends StatelessWidget {
@@ -15,9 +16,9 @@ class SettingInfoBox extends StatelessWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         // 클릭 가능할 때와 아닐 때 테두리 색상을 살짝 다르게 줄 수도 있습니다.
-        border: Border.all(color: Colors.grey.shade300),
+        border: Border.all(color: AppColors.pptSoftBlue),
         borderRadius: BorderRadius.circular(8),
-        color: Colors.white, // 배경색 추가
+        color: AppColors.pptBackground, // 배경색 추가
       ),
       child: Material(
         color: Colors.transparent,

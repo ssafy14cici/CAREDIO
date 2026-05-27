@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:io';
-import 'login_mobile.dart';
-import 'login_desktop.dart';
+import 'login_mobile_screen.dart';
+import 'login_desktop_screen.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -9,9 +9,9 @@ class LoginScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (Platform.isWindows) {
-      return const LoginDesktop();
+      return const LoginDesktopScreen();
     } else {
-      return const LoginMobile();
+      return const LoginMobileScreen();
     }
   }
 }

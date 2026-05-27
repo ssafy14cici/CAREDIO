@@ -12,6 +12,7 @@ import argparse
 import pickle
 import time
 from datetime import datetime, timezone
+from pathlib import Path
 
 import numpy as np
 from sqlalchemy import func
@@ -56,7 +57,17 @@ def seed_once(db, session_id: int, count: int) -> int:
         db.refresh(signal)
 
         import neurokit2 as nk
-        data = nk.ecg_simulate(duration=SEGMENT_SECONDS, sampling_rate=settings.TARGET_FS).astype(np.float64).tobytes()
+        ecg_arr = nk.ecg_simulate(duration=SEGMENT_SECONDS, sampling_rate=settings.TARGET_FS).astype(np.float64)
+
+        segment_dir = Path(settings.ECG_SEGMENT_DIR) / str(session_id)
+        segment_dir.mkdir(parents=True, exist_ok=True)
+        signal_file = segment_dir / f"{seq_no}.csv"
+        np.savetxt(str(signal_file), ecg_arr, delimiter=",")
+
+        signal.file_path = str(signal_file)
+        db.commit()
+
+        data = ecg_arr.tobytes()
         payload = pickle.dumps({
             "signal_id": signal.id,
             "batch_id":  batch.id,
@@ -70,7 +81,7 @@ def seed_once(db, session_id: int, count: int) -> int:
     return start_seq
 
 
-def seed(count: int, session_id: int | None, repeat: int) -> None:
+def seed(count: int, session_id: int | None, repeat: int, patient_id: int | None = None) -> None:
     db = SessionLocal()
     try:
         if session_id is not None:
@@ -80,7 +91,10 @@ def seed(count: int, session_id: int | None, repeat: int) -> None:
                 return
             print(f"[OK] 기존 session 재사용: id={session_id}, patient_id={session.patient_id}")
         else:
-            patient = db.query(Patient).first()
+            query = db.query(Patient)
+            if patient_id is not None:
+                query = query.filter(Patient.id == patient_id)
+            patient = query.first()
             if not patient:
                 print("[ERROR] patient 테이블이 비어있습니다. 먼저 patient 레코드를 추가하세요.")
                 return
@@ -116,5 +130,6 @@ if __name__ == "__main__":
     parser.add_argument("--count", type=int, default=12, help="1회당 push할 signal 수 (기본 12)")
     parser.add_argument("--session-id", type=int, default=None, help="재사용할 session_id (없으면 신규 생성)")
     parser.add_argument("--repeat", type=int, default=1, help="반복 횟수 (기본 1)")
+    parser.add_argument("--patient-id", type=int, default=2, help="사용할 patient_id (기본 2)")
     args = parser.parse_args()
-    seed(args.count, args.session_id, args.repeat)
+    seed(args.count, args.session_id, args.repeat, args.patient_id)

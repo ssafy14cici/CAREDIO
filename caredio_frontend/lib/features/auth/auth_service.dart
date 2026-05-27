@@ -2,24 +2,27 @@ import 'dart:convert';
 import 'dart:math';
 import 'package:caredio_frontend/core/contants/auth_constants.dart';
 import 'package:caredio_frontend/features/auth/auth_token.dart';
-import 'package:caredio_frontend/features/auth/model/auth_user.dart';
+import 'package:caredio_frontend/features/auth/models/auth_user.dart';
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
-
-String? _codeVerifier;
+import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthService {
   static AuthUser? currentUser;
 }
 
-void saveCodeVerifier(String verifier) {
-  _codeVerifier = verifier;
+Future<void> saveCodeVerifier(String verifier) async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setString('code_verifier', verifier);
 }
 
-String? getStoredCodeVerifier() {
-  return _codeVerifier;
+Future<String?> getStoredCodeVerifier() async {
+  final prefs = await SharedPreferences.getInstance();
+  final verifier = prefs.getString('code_verifier');
+  await prefs.remove('code_verifier'); // ← 사용 후 즉시 삭제
+  return verifier;
 }
 
 // ── PKCE 유틸 ─────────────────────────────────────────────────────────────
@@ -54,9 +57,6 @@ Future<Map<String, dynamic>?> handleAuthorizationCode(
 
   if (response.statusCode == 200) {
     final tokens = jsonDecode(response.body) as Map<String, dynamic>;
-    if (tokens == null) {
-      throw Exception('토큰 발급 실패');
-    }
 
     final accessToken = tokens['access_token'] as String;
     final refreshToken = tokens['refresh_token'] as String;

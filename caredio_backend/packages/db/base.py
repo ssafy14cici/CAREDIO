@@ -9,6 +9,7 @@ from .models.recording import RecordSession, Batch, Preprocessing, Signal, Batch
 from .models.analysis import AIModel, Feature, PredictResult, PredictFeature
 from .models.clinical import SeizureDiary, MedicationDiary, HrvBookmark, EmergencyContact
 from .models.alert import Alert
+from .models.sms import SmsMessage
 from .models.system import Config, Audit, EnumCodeGroup, EnumCodeDetail
 
 __all__ = [
@@ -17,7 +18,7 @@ __all__ = [
     "RecordSession", "Batch", "Preprocessing", "Signal", "BatchSignal",
     "AIModel", "Feature", "PredictResult", "PredictFeature",
     "SeizureDiary", "MedicationDiary", "HrvBookmark", "EmergencyContact",
-    "Alert",
+    "Alert", "SmsMessage",
     "Config", "Audit",
     "EnumCodeGroup", "EnumCodeDetail",
 ]

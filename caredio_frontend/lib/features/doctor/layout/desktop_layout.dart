@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:caredio_frontend/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:caredio_frontend/features/auth/auth_service.dart';
@@ -13,13 +14,13 @@ class DesktopLayout extends StatelessWidget {
     // window_manager 패키지가 설치되어 있어야 합니다.
     await windowManager.setSize(size);
     await windowManager.center();
-    print('창 크기 변경 시도: ${size.width} x ${size.height}');
+    debugPrint('창 크기 변경 시도: ${size.width} x ${size.height}');
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: child,
+      body: Container(color: AppColors.pptBackground, child: child),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showSettingsDialog(context),
         backgroundColor: Colors.white,
@@ -37,6 +38,7 @@ class DesktopLayout extends StatelessWidget {
         return BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
           child: AlertDialog(
+            backgroundColor: AppColors.pptBackground,
             shape: const RoundedRectangleBorder(
               borderRadius: BorderRadius.zero,
             ),
@@ -44,7 +46,7 @@ class DesktopLayout extends StatelessWidget {
             title: const Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.logout, color: Colors.red),
+                Icon(Icons.logout, color: AppColors.logoRed),
                 SizedBox(height: 10),
                 Text('로그아웃 확인'),
               ],
@@ -64,11 +66,14 @@ class DesktopLayout extends StatelessWidget {
                     child: ElevatedButton(
                       onPressed: () async {
                         await logout();
+                        if (!context.mounted) return;
                         Navigator.of(context).pop();
                         if (context.mounted) context.go('/');
                       },
                       style: ButtonStyle(
-                        backgroundColor: WidgetStateProperty.all(Colors.red),
+                        backgroundColor: WidgetStateProperty.all(
+                          AppColors.logoRed,
+                        ),
                         foregroundColor: WidgetStateProperty.all(Colors.white),
                         shape: WidgetStateProperty.all(
                           const RoundedRectangleBorder(
@@ -122,6 +127,7 @@ class DesktopLayout extends StatelessWidget {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
+        backgroundColor: AppColors.pptBackground,
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         title: const Text(
           '시스템 설정',
@@ -135,7 +141,7 @@ class DesktopLayout extends StatelessWidget {
             _sizeOption(context, '작은 화면 (1024 x 768)', const Size(1024, 768)),
             const Divider(),
             ListTile(
-              leading: const Icon(Icons.logout, color: Colors.redAccent),
+              leading: const Icon(Icons.logout, color: AppColors.logoRed),
               title: const Text('로그아웃'),
               onTap: () {
                 Navigator.pop(context);

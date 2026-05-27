@@ -3,6 +3,8 @@ from packages.core.config import settings
 
 _client: redis.Redis | None = None
 _buffer_client: redis.Redis | None = None
+_signal_client: redis.Redis | None = None
+_feature_client: redis.Redis | None = None
 
 
 def get_redis() -> redis.Redis:
@@ -28,3 +30,29 @@ def get_redis_buffer() -> redis.Redis:
             decode_responses=False,
         )
     return _buffer_client
+
+
+def get_redis_signal() -> redis.Redis:
+    """ECG sliding signal window client (DB 3)."""
+    global _signal_client
+    if _signal_client is None:
+        _signal_client = redis.Redis(
+            host=settings.REDIS_HOST,
+            port=settings.REDIS_PORT,
+            db=3,
+            decode_responses=False,
+        )
+    return _signal_client
+
+
+def get_redis_feature() -> redis.Redis:
+    """HRV feature window client (DB 4)."""
+    global _feature_client
+    if _feature_client is None:
+        _feature_client = redis.Redis(
+            host=settings.REDIS_HOST,
+            port=settings.REDIS_PORT,
+            db=4,
+            decode_responses=False,
+        )
+    return _feature_client

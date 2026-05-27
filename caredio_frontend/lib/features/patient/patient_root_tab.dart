@@ -1,13 +1,14 @@
-import 'package:caredio_frontend/features/patient/ecg_history/screens/ecg_history_screen.dart';
 import 'package:caredio_frontend/features/patient/help/screens/help_screen.dart';
 import 'package:caredio_frontend/features/patient/layout/mobile_layout.dart';
 import 'package:caredio_frontend/features/patient/csv_upload/screens/csv_upload_screen.dart';
 import 'package:caredio_frontend/features/patient/record/screens/record_screen.dart';
 import 'package:caredio_frontend/features/patient/setting/screens/setting_screen.dart';
+import 'package:caredio_frontend/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class PatientRootTab extends StatefulWidget {
-  const PatientRootTab({super.key});
+  final int initialIndex;
+  const PatientRootTab({super.key, this.initialIndex = 0});
 
   @override
   State<PatientRootTab> createState() => _PatientRootTabState();
@@ -16,14 +17,26 @@ class PatientRootTab extends StatefulWidget {
 class _PatientRootTabState extends State<PatientRootTab>
     with SingleTickerProviderStateMixin {
   late TabController controller;
-
-  int currentIndex = 0;
+  late int currentIndex;
 
   @override
   void initState() {
     super.initState();
 
-    controller = TabController(length: 4, vsync: this);
+    currentIndex = widget.initialIndex;
+    controller = TabController(
+      length: 4,
+      vsync: this,
+      initialIndex: currentIndex,
+    );
+
+    controller.addListener(() {
+      if (controller.index != currentIndex) {
+        setState(() {
+          currentIndex = controller.index;
+        });
+      }
+    });
   }
 
   @override
@@ -35,20 +48,10 @@ class _PatientRootTabState extends State<PatientRootTab>
   @override
   Widget build(BuildContext context) {
     return MobileLayout(
-      child: TabBarView(
-        physics: NeverScrollableScrollPhysics(),
-        controller: controller,
-        children: const [
-          HelpScreen(),
-          RecordScreen(),
-          CsvUploadScreen(),
-          SettingScreen(),
-        ],
-      ),
       bottomNavigationBar: BottomNavigationBar(
-        backgroundColor: Colors.white,
-        selectedItemColor: Color(0xFF6D28D9),
-        unselectedItemColor: Colors.grey,
+        backgroundColor: AppColors.pptBackground,
+        selectedItemColor: AppColors.pptMain,
+        unselectedItemColor: AppColors.pptSoftBlue,
         selectedFontSize: 10,
         unselectedFontSize: 10,
         type: BottomNavigationBarType.fixed,
@@ -67,6 +70,16 @@ class _PatientRootTabState extends State<PatientRootTab>
           BottomNavigationBarItem(icon: Icon(Icons.menu_book), label: '일지'),
           BottomNavigationBarItem(icon: Icon(Icons.upload_file), label: '전송'),
           BottomNavigationBarItem(icon: Icon(Icons.settings), label: '설정'),
+        ],
+      ),
+      child: TabBarView(
+        physics: NeverScrollableScrollPhysics(),
+        controller: controller,
+        children: const [
+          HelpScreen(),
+          RecordScreen(),
+          CsvUploadScreen(),
+          SettingScreen(),
         ],
       ),
     );

@@ -9,6 +9,7 @@ import structlog
 from fastapi import Request
 
 from packages.core.audit.audit_log import insert_audit_log
+from packages.core.audit.constants import AuditResult
 from packages.core.auth_user import AuthUser
 from packages.core.audit.log_helper import get_today_log_filename
 
@@ -46,6 +47,7 @@ def record_auth_audit_event(
     try:
         created_at = datetime.now(timezone.utc)
         request_id = _request_id(request)
+        task_name = TASK_REQUIRE_ROLE if action == AUTH_FORBIDDEN else TASK_VERIFY_TOKEN
         content = _content(
             code=code,
             message=message,
@@ -59,16 +61,17 @@ def record_auth_audit_event(
         insert_audit_log(
             keycloak_id=_keycloak_id(user=user, token_claims=token_claims),
             task_id=request_id,
+            request_id=request_id,
             session_id=None,
-            task_name=TASK_REQUIRE_ROLE if action == AUTH_FORBIDDEN else TASK_VERIFY_TOKEN,
-            action=action,
+            task_name=task_name,
+            result=AuditResult.FAILED,
             content=content,
             access_log_path=get_today_log_filename(),
             created_at=created_at,
             completed_at=created_at,
         )
     except Exception as exc:
-        log.warning("auth_audit_record_failed", error=str(exc), action=action, code=code)
+        log.warning("auth_audit_record_failed", error=str(exc), task_name=TASK_REQUIRE_ROLE if action == AUTH_FORBIDDEN else TASK_VERIFY_TOKEN, code=_normalize_reason_code(code))
 
 
 def _request_id(request: Request | None) -> str:
@@ -109,12 +112,11 @@ def _content(
     claims = token_claims or {}
     roles = user.roles if user else _roles_from_claims(claims)
     client_id = user.client_id if user else claims.get("azp")
-
-    return {
-        "code": code,
+    method = request.method if request else None
+    path = request.url.path if request else None
+    auth_input = {
+        "code": _normalize_reason_code(code),
         "message": message,
-        "path": request.url.path if request else None,
-        "method": request.method if request else None,
         "request_id": request_id,
         "client_id": client_id,
         "roles": roles,
@@ -122,8 +124,19 @@ def _content(
         "issuer": claims.get("iss"),
         "audience": claims.get("aud"),
         "azp": claims.get("azp"),
+        "token_exp": claims.get("exp"),
         "client_ip": request.client.host if request and request.client else None,
         "user_agent": request.headers.get("user-agent") if request else None,
+    }
+
+    return {
+        "method": method,
+        "path": path,
+        "input": auth_input,
+        "output": None,
+        "exception": {"type": "HTTPException", "reason": _normalize_reason_code(code), "message": message},
+        "http_status": 403 if required_role else 401,
+        "elapsed_ms": 0,
     }
 
 
@@ -131,3 +144,7 @@ def _roles_from_claims(claims: dict[str, Any]) -> list[str]:
     realm_access = claims.get("realm_access") or {}
     roles = realm_access.get("roles") or []
     return roles if isinstance(roles, list) else []
+
+
+def _normalize_reason_code(value: str) -> str:
+    return value.strip().replace("-", "_").replace(" ", "_").lower()

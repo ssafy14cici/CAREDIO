@@ -4,6 +4,7 @@ import os
 import structlog
 import time
 import uuid
+from datetime import datetime, timezone
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -29,7 +30,7 @@ log = structlog.get_logger("app")
 # 시작 로그
 log.info(
     "fast-api_start",
-    service="fastapi-server",
+    service_name="fastapi-server",
     version=getattr(settings, "PROJECT_VERSION", "unknown"),
     env=settings.APP_ENV
 )
@@ -55,8 +56,11 @@ app.add_middleware(
 @app.middleware("http")
 async def access_logger(request: Request, call_next):
     start = time.perf_counter()
+    request.state.received_at = datetime.now(timezone.utc)
     request_id = request.headers.get("X-Request-ID", str(uuid.uuid4()))
     task_id = request.headers.get("X-Task-ID", str(uuid.uuid4()))
+    request.state.request_id = request_id
+    request.state.task_id = task_id
 
     # 공통 컨텍스트 바인딩
     structlog.contextvars.bind_contextvars(
@@ -64,7 +68,7 @@ async def access_logger(request: Request, call_next):
         task_id=task_id,
         method=request.method,
         path=request.url.path,
-        service="fastapi-server",
+        service_name="fastapi-server",
         env=settings.APP_ENV,
         version=getattr(settings, "PROJECT_VERSION", "1.1.0"),
     )

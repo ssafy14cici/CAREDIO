@@ -1,9 +1,16 @@
+import 'dart:async';
 import 'package:caredio_frontend/features/auth/auth_token.dart';
+import 'package:caredio_frontend/routes/app_router.dart';
 import 'package:dio/dio.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
+import 'dart:io';
 
 class CustomInterceptor extends Interceptor {
   final Dio dio;
+  Completer<void>? _refreshCompleter;
+
+  static const _tokenUrl =
+      'https://auth.ssafywte.site/realms/oceansbio/protocol/openid-connect/token';
 
   CustomInterceptor(this.dio);
 
@@ -15,67 +22,34 @@ class CustomInterceptor extends Interceptor {
     await refreshIfNeeded();
 
     final token = AuthToken.instance.accessToken;
-
     if (token != null) {
       options.headers['Authorization'] = 'Bearer $token';
     }
-
     return handler.next(options);
   }
 
   @override
   void onResponse(Response response, ResponseInterceptorHandler handler) {
-    print('[RES] ${response.statusCode} ${response.requestOptions.path}');
     return handler.next(response);
   }
 
   @override
-  void onError(DioError err, ErrorInterceptorHandler handler) async {
-    print('[ERR] ${err.response?.statusCode}');
-
-    // refresh 요청 자체는 제외
+  void onError(DioException err, ErrorInterceptorHandler handler) async {
     if (err.requestOptions.path.contains('/protocol/openid-connect/token')) {
       return handler.next(err);
     }
 
     if (err.response?.statusCode == 401) {
       try {
-        final refreshToken = AuthToken.instance.refreshToken;
+        await _doRefresh();
 
-        final response = await Dio().post(
-          'https://auth.ssafywte.site/realms/oceansbio/protocol/openid-connect/token',
+        final newToken = AuthToken.instance.accessToken;
+        err.requestOptions.headers['Authorization'] = 'Bearer $newToken';
 
-          data: {
-            'grant_type': 'refresh_token',
-            'client_id': 'oceansbio-windows',
-            'refresh_token': refreshToken,
-          },
-
-          options: Options(contentType: Headers.formUrlEncodedContentType),
-        );
-
-        final newAccessToken = response.data['access_token'];
-        final newRefreshToken = response.data['refresh_token'];
-
-        // 둘 다 갱신
-        AuthToken.instance.setTokens(
-          access: newAccessToken,
-          refresh: newRefreshToken,
-        );
-
-        // 원래 요청에 새 토큰 적용
-        err.requestOptions.headers['Authorization'] = 'Bearer $newAccessToken';
-
-        // 실패 요청 재시도
         final cloneReq = await dio.fetch(err.requestOptions);
-
         return handler.resolve(cloneReq);
       } catch (e) {
-        print('refresh 실패: $e');
-
-        AuthToken.instance.accessToken = null;
-        AuthToken.instance.refreshToken = null;
-
+        _clearTokens();
         return handler.next(err);
       }
     }
@@ -85,41 +59,60 @@ class CustomInterceptor extends Interceptor {
 
   Future<void> refreshIfNeeded() async {
     final token = AuthToken.instance.accessToken;
-
     if (token == null) return;
 
     final isExpired = JwtDecoder.isExpired(token);
-
-    // exp까지 남은 시간
     final remainingTime = JwtDecoder.getRemainingTime(token);
 
-    print('남은 시간: $remainingTime');
+    if (!isExpired && remainingTime.inMinutes >= 1) return;
 
-    // 1분 이하 남으면 refresh
-    if (isExpired || remainingTime.inMinutes < 1) {
+    try {
+      await _doRefresh();
+    } catch (e) {
+      _clearTokens();
+      appRouter.go('/');
+    }
+  }
+
+  Future<void> _doRefresh() async {
+    if (_refreshCompleter != null) {
+      return _refreshCompleter!.future; // 진행 중이면 완료될 때까지 대기
+    }
+
+    _refreshCompleter = Completer<void>();
+
+    try {
       final refreshToken = AuthToken.instance.refreshToken;
+      final clientId = Platform.isWindows
+          ? 'oceansbio-windows'
+          : 'oceansbio-android';
 
       final response = await Dio().post(
-        'https://auth.ssafywte.site/realms/oceansbio/protocol/openid-connect/token',
-
+        _tokenUrl,
         data: {
           'grant_type': 'refresh_token',
-          'client_id': 'oceansbio-windows',
+          'client_id': clientId,
           'refresh_token': refreshToken,
         },
-
         options: Options(contentType: Headers.formUrlEncodedContentType),
       );
 
-      final newAccessToken = response.data['access_token'];
-      final newRefreshToken = response.data['refresh_token'];
-
       AuthToken.instance.setTokens(
-        access: newAccessToken,
-        refresh: newRefreshToken,
+        access: response.data['access_token'],
+        refresh: response.data['refresh_token'],
       );
 
-      print('토큰 갱신 완료');
+      _refreshCompleter!.complete();
+    } catch (e) {
+      _refreshCompleter!.completeError(e);
+      appRouter.go('/');
+    } finally {
+      _refreshCompleter = null;
     }
+  }
+
+  void _clearTokens() {
+    AuthToken.instance.accessToken = null;
+    AuthToken.instance.refreshToken = null;
   }
 }

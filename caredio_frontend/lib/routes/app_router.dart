@@ -1,15 +1,26 @@
 import 'package:caredio_frontend/features/auth/screens/login_screen.dart';
-import 'package:caredio_frontend/features/doctor/patient_detail/screens/patient_detail.dart';
+import 'package:caredio_frontend/features/doctor/patient_detail/screens/patient_detail_screen.dart';
 import 'package:caredio_frontend/features/doctor/patient_list/screens/patient_list_screen.dart';
-import 'package:caredio_frontend/features/patient/ecg_history/screens/ecg_history_screen.dart';
 import 'package:caredio_frontend/features/patient/patient_root_tab.dart';
+import 'package:caredio_frontend/features/patient/record/medication_log/screens/medication_log_screen.dart';
+import 'package:caredio_frontend/features/patient/record/screens/medication_diary_entry_detail_screen.dart';
+import 'package:caredio_frontend/features/patient/record/screens/log_complete_screen.dart';
+import 'package:caredio_frontend/features/patient/record/screens/seizure_diary_entry_detail_screen.dart';
+import 'package:caredio_frontend/features/patient/record/seizure_log/routes/seizure_log_route.dart';
+import 'package:caredio_frontend/features/patient/setting/emergency_contact/routes/emergency_contact_route.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
 final GoRouter appRouter = GoRouter(
+  navigatorKey: navigatorKey,
+
   initialLocation: '/',
   routes: [
     GoRoute(path: '/', builder: (context, state) => const LoginScreen()),
+    ...seizureLogRoutes,
+    ...emergencyContactRoutes,
     GoRoute(
       path: '/patients',
       builder: (context, state) => const PatientListScreen(),
@@ -26,11 +37,41 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/patient-root-tab',
-      builder: (context, state) => const PatientRootTab(),
+      builder: (context, state) {
+        final tab = int.tryParse(state.uri.queryParameters['tab'] ?? '0') ?? 0;
+
+        return PatientRootTab(initialIndex: tab);
+      },
     ),
+
     GoRoute(
-      path: '/history',
-      builder: (context, state) => const EcgHistoryScreen(),
+      path: '/diary/seizure/:id',
+      builder: (context, state) {
+        final id = state.pathParameters['id']!;
+
+        return SeizureDiaryEntryDetailScreen(seizureId: int.parse(id));
+      },
+    ),
+
+    GoRoute(
+      path: '/diary/medicine/:id',
+      builder: (context, state) {
+        final id = state.pathParameters['id']!;
+
+        return MedicationDiaryEntryDetailScreen(medicineId: int.parse(id));
+      },
+    ),
+
+    GoRoute(
+      path: '/medication-log',
+      builder: (context, state) {
+        return MedicationLogScreen();
+      },
+    ),
+
+    GoRoute(
+      path: '/log-complete',
+      builder: (context, state) => const LogCompleteScreen(),
     ),
   ],
   errorBuilder: (context, state) {

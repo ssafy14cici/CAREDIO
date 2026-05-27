@@ -155,6 +155,7 @@ class ECGPipeline:
             col = self._FEATURE_MAP.get(short)
             if col and col in hrv_df.columns:
                 val = hrv_df[col].iloc[0]
-                result[short] = None if (val != val) else float(val)  # NaN → None
+                value = float(val)
+                result[short] = value if np.isfinite(value) else None
 
         return result, ""

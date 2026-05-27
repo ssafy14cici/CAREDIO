@@ -1,5 +1,6 @@
 # packages/core/storage.py
 
+import io
 import shutil
 from pathlib import Path
 from typing import Union, Literal
@@ -8,7 +9,14 @@ import structlog
 
 from packages.core.s3_client import get_s3_client
 from packages.core.config import settings
-from packages.core.exceptions import StorageTypeError, FileNotFoundIntegrityError
+class IntegrityError(Exception):
+    pass
+
+class FileNotFoundIntegrityError(IntegrityError):
+    pass
+
+class StorageTypeError(IntegrityError):
+    pass
 
 
 log = structlog.get_logger("storage")
@@ -99,7 +107,7 @@ def upload_to_s3(local_path: str, s3_key: str) -> str:
         업로드된 S3 키
     """
     local = Path(local_path)
-    log.info(
+    log.debug(
         "s3_upload_prepare",
         bucket=settings.S3_BUCKET_NAME,
         key=s3_key,
@@ -133,7 +141,7 @@ def upload_to_s3(local_path: str, s3_key: str) -> str:
             )
             raise
 
-        log.info(
+        log.debug(
             "s3_upload_success",
             storage_type="S3_LOCAL",
             key=s3_key,
@@ -146,30 +154,32 @@ def upload_to_s3(local_path: str, s3_key: str) -> str:
     s3 = get_s3_client()
 
     try:
-        log.info(
+        log.debug(
             "s3_upload_file_call_start",
             bucket=settings.S3_BUCKET_NAME,
             key=s3_key,
             local_path=str(local),
             size=local.stat().st_size,
         )
-        s3.upload_file(
-            Filename=str(local),
-            Bucket=settings.S3_BUCKET_NAME,  # 단일 버킷
+        s3.upload_fileobj(
+            io.BytesIO(local.read_bytes()),
+            Bucket=settings.S3_BUCKET_NAME,
             Key=s3_key,
         )
     except Exception as ex:
+        error_code = getattr(ex, "response", {}).get("Error", {}).get("Code", "")
         log.exception(
             "s3_upload_failed",
             reason="S3_UPLOAD_ERROR",
             bucket=settings.S3_BUCKET_NAME,
             key=s3_key,
             local_path=local_path,
+            error_code=error_code,
             error=str(ex),
         )
         raise
 
-    log.info(
+    log.debug(
         "s3_upload_success",
         bucket=settings.S3_BUCKET_NAME,
         key=s3_key,
@@ -194,34 +204,4 @@ def delete_local_file(file_path: str) -> None:
         log.exception("local_file_delete_failed", reason="OS_ERROR", file_path=file_path, error=str(ex))
         raise
 
-    log.info("local_file_deleted", file_path=file_path)
-
-
-def delete_s3_file(s3_key: str) -> None:
-    """Delete a file from S3 or local S3 storage in dev."""
-    if _use_local_s3_storage():
-        path = _local_s3_path(s3_key)
-        if not path.exists():
-            log.info("s3_file_delete_skipped", storage_type="S3_LOCAL", reason="FILE_NOT_EXIST", s3_key=s3_key, file_path=str(path))
-            return
-        try:
-            path.unlink()
-        except OSError as ex:
-            log.exception("s3_file_delete_failed", storage_type="S3_LOCAL", reason="OS_ERROR", s3_key=s3_key, file_path=str(path), error=str(ex))
-            raise
-
-        log.info("s3_file_deleted", storage_type="S3_LOCAL", s3_key=s3_key, file_path=str(path))
-        return
-
-    """S3 파일 삭제"""
-    s3 = get_s3_client()
-    try:
-        s3.delete_object(
-            Bucket=settings.S3_BUCKET_NAME,
-            Key=s3_key,
-        )
-    except Exception as ex:
-        log.exception("s3_file_delete_failed", reason="S3_DELETE_ERROR", s3_key=s3_key, error=str(ex))
-        raise
-
-    log.info("s3_file_deleted", s3_key=s3_key)
+    log.debug("local_file_deleted", file_path=file_path)

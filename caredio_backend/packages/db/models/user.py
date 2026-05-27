@@ -22,7 +22,7 @@ class Patient(Base):
     doctor_id = Column(Integer, ForeignKey("doctor.id"), nullable=True)
     name = Column(String(50), nullable=False)
     phone_number = Column(String(50), nullable=True)
-    keycloak_id = Column(String(36), nullable=False)
+    keycloak_id = Column(String(36), nullable=False, unique=True)
     created_at = Column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
     updated_at = Column(DateTime(timezone=True), nullable=True)
     deleted_at = Column(DateTime(timezone=True), nullable=True)

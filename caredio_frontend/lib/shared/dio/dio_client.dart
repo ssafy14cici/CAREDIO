@@ -7,8 +7,8 @@ Dio createDio() {
   final dio = Dio(
     BaseOptions(
       baseUrl: 'https://api.ssafywte.site',
-      connectTimeout: 5000,
-      receiveTimeout: 5000,
+      connectTimeout: const Duration(seconds: 5),
+      receiveTimeout: const Duration(seconds: 5),
     ),
   );
 

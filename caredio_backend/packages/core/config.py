@@ -1,8 +1,11 @@
 # config.py
 
 from typing import Literal
+from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+
+BASE_DIR = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseSettings):
@@ -11,7 +14,7 @@ class Settings(BaseSettings):
     .env 파일 또는 환경 변수로부터 값을 읽어옵니다.
     """
 
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    model_config = SettingsConfigDict(env_file=BASE_DIR / ".env", env_file_encoding="utf-8", extra="ignore")
 
     # 1. 프로젝트 기본 설정
     PROJECT_NAME: str = "OceansBio Preictal Prediction"
@@ -23,10 +26,18 @@ class Settings(BaseSettings):
     # 2. DB 설정 (.env 필수)
     DB_HOST: str
     DB_PORT: int
-    DB_USER: str
-    DB_PASSWORD: str
+    DB_USER: str | None = None
+    DB_PASSWORD: str | None = None
     APP_DB_NAME: str
     AUDIT_DB_NAME: str
+    APP_DB_USER: str | None = None
+    APP_DB_PASSWORD: str | None = None
+    AUDIT_DB_HOST: str | None = None
+    AUDIT_DB_PORT: int | None = None
+    AUDIT_DB_USER: str | None = None
+    AUDIT_DB_PASSWORD: str | None = None
+    DB_CA_CERT_PATH: str = ""
+    DB_SSL_MODE: str | None = None
     CA_CERT_PATH: str = ""   # 빈 문자열이면 sslmode=disable
 
     # 3. REDIS 설정
@@ -50,6 +61,15 @@ class Settings(BaseSettings):
     KEYCLOAK_ANDROID_CLIENT_ID: str = ""
     KEYCLOAK_BACKEND_CLIENT_ID: str = ""
 
+    # 6. SMS settings
+    SMS_ENABLED: bool = False
+    SMS_PROVIDER: Literal["solapi"] = "solapi"
+    SMS_API_KEY: str = ""
+    SMS_API_SECRET: str = ""
+    SMS_FROM_NUMBER: str = ""
+    SMS_SOLAPI_BASE_URL: str = "https://api.solapi.com"
+    ALERT_PAGE_BASE_URL: str = "http://localhost:5500"
+
     # ── S3 설정 ──────────────────────────────────────────────
     S3_ENDPOINT_URL: str = ""        # 비어있으면 AWS 정식 S3
     S3_REGION: str = "ap-southeast-2"
@@ -68,18 +88,26 @@ class Settings(BaseSettings):
     # 개발/테스트 단계라면: sslmode=verify-ca 또는 sslmode=require를 먼저 시도 (정식 인증서 도입 전까지는요!)
     @property
     def _ssl_params(self) -> str:
-        if not self.CA_CERT_PATH:
-            return "sslmode=disable"
-        return f"sslmode=verify-ca&sslrootcert={self.CA_CERT_PATH}"
+        ssl_mode = self.DB_SSL_MODE or ("verify-ca" if (self.DB_CA_CERT_PATH or self.CA_CERT_PATH) else "disable")
+        cert_path = self.DB_CA_CERT_PATH or self.CA_CERT_PATH
+        if not cert_path:
+            return f"sslmode={ssl_mode}"
+        return f"sslmode={ssl_mode}&sslrootcert={cert_path}"
 
     @property
     def DATABASE_URL(self) -> str:
-        return f"postgresql+psycopg2://{self.DB_USER}:{self.DB_PASSWORD}@{self.DB_HOST}:{self.DB_PORT}/{self.APP_DB_NAME}?{self._ssl_params}"
+        user = self.APP_DB_USER or self.DB_USER
+        password = self.APP_DB_PASSWORD if self.APP_DB_PASSWORD is not None else self.DB_PASSWORD
+        return f"postgresql+psycopg2://{user}:{password}@{self.DB_HOST}:{self.DB_PORT}/{self.APP_DB_NAME}?{self._ssl_params}"
 
     # audit_log 접속
     @property
     def AUDIT_URL(self) -> str:
-        return f"postgresql+psycopg2://{self.DB_USER}:{self.DB_PASSWORD}@{self.DB_HOST}:{self.DB_PORT}/{self.AUDIT_DB_NAME}?{self._ssl_params}"
+        host = self.AUDIT_DB_HOST or self.DB_HOST
+        port = self.AUDIT_DB_PORT or self.DB_PORT
+        user = self.AUDIT_DB_USER or self.DB_USER
+        password = self.AUDIT_DB_PASSWORD if self.AUDIT_DB_PASSWORD is not None else self.DB_PASSWORD
+        return f"postgresql+psycopg2://{user}:{password}@{host}:{port}/{self.AUDIT_DB_NAME}?{self._ssl_params}"
 
 
     @property

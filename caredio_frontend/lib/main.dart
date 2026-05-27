@@ -1,18 +1,26 @@
 import 'dart:io';
+import 'package:caredio_frontend/shared/dio/interceptor.dart';
+import 'package:local_notifier/local_notifier.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:caredio_frontend/core/deeplink/deeplink_service.dart';
 import 'package:caredio_frontend/features/auth/auth_service.dart';
-import 'package:caredio_frontend/features/auth/auth_token.dart';
 import 'package:caredio_frontend/shared/dio/dio_client.dart';
 import 'package:flutter/material.dart';
 import 'routes/app_router.dart';
 import '/shared/theme/app_theme.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   if (Platform.isWindows) {
+    await localNotifier.setup(
+      appName: 'Caredio',
+      shortcutPolicy: ShortcutPolicy.requireCreate,
+    );
+
     await windowManager.ensureInitialized();
     // 1. 바인딩 초기화 필수
     WidgetsFlutterBinding.ensureInitialized();
@@ -48,17 +56,44 @@ void main() async {
         statusBarIconBrightness: Brightness.dark, // 안드로이드: 아이콘을 검정색으로 (밝은 배경용)
       ),
     );
+
+    await initializeDateFormatting('ko_KR', null);
   }
 
-  runApp(const MyApp());
+  runApp(const ProviderScope(child: MyApp()));
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this); // ← 등록
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this); // ← 해제
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      dio.interceptors.whereType<CustomInterceptor>().first.refreshIfNeeded();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
+      debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       routerConfig: appRouter,
     );
@@ -67,12 +102,14 @@ class MyApp extends StatelessWidget {
 
 class AuthController {
   static Future<void> handleLoginCode(String code) async {
-    final verifier = getStoredCodeVerifier();
+    final verifier = await getStoredCodeVerifier();
     if (verifier == null) return;
 
-    await handleAuthorizationCode(code, verifier);
+    final result = await handleAuthorizationCode(code, verifier);
+    if (result == null) return;
 
-    // 라우팅 (여기서만)
-    appRouter.go('/patient-root-tab');
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      appRouter.go('/patient-root-tab');
+    });
   }
 }

@@ -9,13 +9,19 @@ from ..session import Base
 #         batch_signal junction 테이블이 그 매핑을 담당한다. (한 signal 이 여러 window 에 속함)
 
 
-# class SessionStatusEnum(str, enum.Enum):
-#     RECORDING = "RECORDING"
-#     COMPLETING = "COMPLETING"
-#     COMPLETED = "COMPLETED"
-#     COMPLETED_WITH_GAP = "COMPLETED_WITH_GAP"
-#     FAILED = "FAILED"
-#     TERMINATED_BY_TIMEOUT = "TERMINATED_BY_TIMEOUT"
+class RecordSessionStatusEnum(str, enum.Enum):
+    RECORDING = "RECORDING"
+    TIMEOUT = "TIMEOUT"
+    TIMEOUT_PROCESSING = "TIMEOUT_PROCESSING"
+    COMPLETING = "COMPLETING"
+    COMPLETING_WITH_TIMEOUT = "COMPLETING_WITH_TIMEOUT"
+    SUPERSEDING = "SUPERSEDING"
+    COMPLETED = "COMPLETED"
+    COMPLETED_WITH_GAP = "COMPLETED_WITH_GAP"
+    COMPLETED_WITH_TIMEOUT = "COMPLETED_WITH_TIMEOUT"
+    COMPLETED_AS_SUPERSEDED = "COMPLETED_AS_SUPERSEDED"
+    TERMINATED_BY_TIMEOUT = "TERMINATED_BY_TIMEOUT"
+    FAILED = "FAILED"
 
 
 # class SignalStatusEnum(str, enum.Enum):
@@ -47,7 +53,7 @@ class RecordSession(Base):
     fs = Column(Integer, nullable=True)
     final_seq_no = Column(Integer, nullable=True)
     file_path = Column(String(200), nullable=False, default="")
-    status = Column(String(50), nullable=False, default="RECORDING")
+    status = Column(String(50), nullable=False, default=RecordSessionStatusEnum.RECORDING.value)
     created_at = Column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
 
 
@@ -90,6 +96,7 @@ class Signal(Base):
     hash = Column(Text, nullable=True)
     status = Column(String(50), nullable=True, default="WAITING")
     send_at = Column(DateTime(timezone=True), nullable=True)
+    received_at = Column(DateTime(timezone=True), nullable=True)
     created_at = Column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
 
 

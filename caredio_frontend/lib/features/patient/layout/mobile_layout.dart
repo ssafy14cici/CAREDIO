@@ -17,12 +17,12 @@ class MobileLayout extends StatelessWidget {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       //상태바 스타일을 직접 정의합니다.
       value: const SystemUiOverlayStyle(
-        statusBarColor: AppColors.primaryBackgroundColor, // 상태바 배경색
+        statusBarColor: AppColors.pptBackground, // 상태바 배경색
         statusBarIconBrightness: Brightness.dark, // 안드로이드 아이콘: 검정색
       ),
       child: Scaffold(
         // 배경색을 상태바 색상과 맞춰주면 더 자연스럽습니다.
-        backgroundColor: AppColors.primaryBackgroundColor,
+        backgroundColor: AppColors.pptBackground,
         body: Padding(
           // AppBar가 없으므로 상태바 영역을 침범하지 않게 top 패딩 유지
           padding: const EdgeInsets.only(top: 40),

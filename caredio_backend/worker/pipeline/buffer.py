@@ -23,6 +23,9 @@ def buffer_length(session_id: str) -> int:
     return redis_buffer.llen(buffer_key(session_id))
 
 def get_active_sessions() -> list[str]:
-    """buffer에 데이터가 있는 session_id 목록."""
-    keys = redis_buffer.keys(f"{BUFFER_KEY_PREFIX}*")
-    return [k.decode().removeprefix(BUFFER_KEY_PREFIX) for k in keys]
+    """buffer에 데이터가 있거나 gap_wait 중인 session_id 목록."""
+    buffer_keys   = redis_buffer.keys(f"{BUFFER_KEY_PREFIX}*")
+    gap_wait_keys = redis_buffer.keys("gap_wait:*")
+    buffer_sids   = {k.decode().removeprefix(BUFFER_KEY_PREFIX) for k in buffer_keys}
+    gap_wait_sids = {k.decode().removeprefix("gap_wait:") for k in gap_wait_keys}
+    return list(buffer_sids | gap_wait_sids)

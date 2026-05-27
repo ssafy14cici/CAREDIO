@@ -4,6 +4,7 @@ from typing import Any
 
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy.orm import Session
 
 from packages.core.auth_audit import (
     AUTH_FAILED,
@@ -18,10 +19,14 @@ from packages.core.auth_error_codes import (
     INVALID_AUTH_SCHEME,
     INVALID_TOKEN,
 )
-from packages.core.audit.constants import AuditAction, AuditMessage
 from packages.core.auth_user import AuthUser
 from packages.core.audit.log_helper import access_step
 from packages.core.security import claims_to_auth_user, verify_token
+from packages.db.crud.auth_profile import (
+    get_or_create_doctor_profile,
+    get_or_create_patient_profile,
+)
+from packages.db.session import get_db
 
 logger = logging.getLogger(__name__)
 
@@ -57,9 +62,8 @@ def _raise_auth_exception(
     token: str | None = None,
 ) -> None:
     access_step(
-        AuditMessage.API_AUTH,
+        "api_auth",
         step="validation_failed",
-        action=AuditAction.AUTH_VALIDATE_TOKEN,
         task_name="auth.get_current_user",
         level="warning",
         code=code,
@@ -113,17 +117,20 @@ async def get_current_user(
         detail = exc.detail if isinstance(exc.detail, dict) else {}
         code = detail.get("code", "AUTH_FAILED")
         message = detail.get("message", "Authentication failed")
+        token_claims = extract_unverified_token_claims(credentials.credentials)
 
         access_step(
-            AuditMessage.API_AUTH,
+            "api_auth",
             step="validation_failed",
-            action=AuditAction.AUTH_VERIFY_TOKEN,
             task_name="auth.get_current_user",
             level="warning",
             code=code,
             reason=message,
             path=request.url.path,
             method=request.method,
+            keycloak_id=(token_claims or {}).get("sub"),
+            azp=(token_claims or {}).get("azp"),
+            token_exp=(token_claims or {}).get("exp"),
         )
 
         _record_auth_audit_event(
@@ -131,7 +138,7 @@ async def get_current_user(
             code=code,
             message=message,
             request=request,
-            token_claims=extract_unverified_token_claims(credentials.credentials),
+            token_claims=token_claims,
         )
         raise
 
@@ -144,9 +151,8 @@ def require_role(required_role: str) -> Callable[..., Any]:
     ) -> AuthUser:
         if required_role not in current_user.roles:
             access_step(
-                AuditMessage.API_AUTH,
+                "api_auth",
                 step="validation_failed",
-                action=AuditAction.AUTH_REQUIRE_ROLE,
                 task_name="auth.require_role",
                 level="warning",
                 code=INSUFFICIENT_ROLE,
@@ -179,9 +185,54 @@ def require_role(required_role: str) -> Callable[..., Any]:
     return role_dependency
 
 
-async def require_doctor(current_user: AuthUser = Depends(require_role("doctor"))) -> AuthUser:
+async def ensure_doctor_profile(
+    current_user: AuthUser,
+    db: Session,
+) -> AuthUser:
+    if "doctor" not in current_user.roles:
+        return current_user
+
+    doctor = get_or_create_doctor_profile(db, current_user)
+    access_step(
+        "api_auth",
+        step="doctor_profile_ready",
+        task_name="auth.ensure_doctor_profile",
+        keycloak_id=current_user.sub,
+        doctor_id=doctor.id,
+    )
     return current_user
 
 
-async def require_patient(current_user: AuthUser = Depends(require_role("patient"))) -> AuthUser:
+async def require_doctor(
+    current_user: AuthUser = Depends(require_role("doctor")),
+    db: Session = Depends(get_db),
+) -> AuthUser:
+    await ensure_doctor_profile(current_user, db)
+    return current_user
+
+
+async def ensure_patient_profile(
+    current_user: AuthUser,
+    db: Session,
+) -> AuthUser:
+    if "patient" not in current_user.roles:
+        return current_user
+
+    patient = get_or_create_patient_profile(db, current_user)
+    access_step(
+        "api_auth",
+        step="patient_profile_ready",
+        task_name="auth.ensure_patient_profile",
+        keycloak_id=current_user.sub,
+        patient_id=patient.id,
+        doctor_id=patient.doctor_id,
+    )
+    return current_user
+
+
+async def require_patient(
+    current_user: AuthUser = Depends(require_role("patient")),
+    db: Session = Depends(get_db),
+) -> AuthUser:
+    await ensure_patient_profile(current_user, db)
     return current_user

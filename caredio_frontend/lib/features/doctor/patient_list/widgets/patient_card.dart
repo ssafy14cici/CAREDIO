@@ -31,7 +31,10 @@ class PatientCard extends StatelessWidget {
               width: isCritical ? 2 : 1,
             ),
             boxShadow: [
-              BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 4),
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.05),
+                blurRadius: 4,
+              ),
             ],
           ),
           child: Center(

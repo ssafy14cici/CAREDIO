@@ -8,7 +8,6 @@ from ...core.datetime_utils import ensure_aware_utc
 
 
 class MedicationDiaryCreateRequest(BaseModel):
-    patient_id: int = Field(..., description="환자 ID")
     medicine_name: str = Field(..., max_length=100, description="약품명")
     dosage: Optional[int] = Field(default=None, description="1회 복용량")
     unit: Optional[MedicationUnitEnum] = Field(default=None, description="복용 단위 (mg / ml / l)")

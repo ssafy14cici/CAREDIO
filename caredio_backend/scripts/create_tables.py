@@ -193,6 +193,7 @@ def seed_enum_codes():
         ("MEDICATION_UNIT", "투약 단위"),
         ("SESSION_STATUS", "세션 상태"),
         ("RECORD_UPLOAD_TYPE", "업로드 타입"),
+        ("SMS_STATUS", "SMS status"),
     ]
     details = [
         ("FEATURE_STATUS", "QUEUED", "처리 대기"),
@@ -236,6 +237,9 @@ def seed_enum_codes():
         ("SESSION_STATUS", "FAILED", "처리 실패"),
         ("RECORD_UPLOAD_TYPE", "STREAM", "스트리밍"),
         ("RECORD_UPLOAD_TYPE", "CHUNK", "청크"),
+        ("SMS_STATUS", "QUEUED", "Queued"),
+        ("SMS_STATUS", "SENT", "Sent"),
+        ("SMS_STATUS", "FAILED", "Failed"),
     ]
     with engine.begin() as conn:
         for code, name in groups:

@@ -10,13 +10,38 @@ services:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_DB: ${APP_DB_NAME}
+      APP_DB_NAME: ${APP_DB_NAME}
+      APP_DB_USER: ${APP_DB_USER}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
     ports:
       - "${DB_PORT}:5432"    # 5432:5432
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./init-db:/docker-entrypoint-initdb.d   # audit_db 생성 스크립트
+      - ./init-db:/docker-entrypoint-initdb.d   
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${APP_DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+# ── Audit DB ─────────────────────────────
+  postgres-audit:        
+    image: postgres:15-alpine
+    container_name: caredio-postgres-audit
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${AUDIT_DB_NAME}
+      AUDIT_DB_NAME: ${AUDIT_DB_NAME}
+      AUDIT_DB_USER: ${AUDIT_DB_USER}
+      AUDIT_DB_PASSWORD: ${AUDIT_DB_PASSWORD}
+    ports:
+      - "${AUDIT_DB_PORT}:5432"
+    volumes:
+      - postgres_audit_data:/var/lib/postgresql/data
+      - ./init-audit-db:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${AUDIT_DB_NAME}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -101,6 +126,7 @@ services:
 
 volumes:
   postgres_data:
+  postgres_audit_data:
   redis_data:
   # minio_data:
 

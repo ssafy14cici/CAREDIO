@@ -1,8 +1,6 @@
 import structlog
-from datetime import date
-from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from starlette import status
 
@@ -13,8 +11,6 @@ from packages.db.crud.clinical.seizure_diary import (
     get_patient_by_keycloak_id,
     create_seizure_diary,
     get_seizure_diary,
-    count_seizure_diaries,
-    list_seizure_diaries,
     update_seizure_diary,
     soft_delete_seizure_diary,
 )
@@ -22,14 +18,11 @@ from packages.schemas.clinical.seizure_diary import (
     SeizureDiaryCreate,
     SeizureDiaryUpdate,
     SeizureDiaryCreateEnvelope,
-    SeizureDiaryListEnvelope,
     SeizureDiaryDetailEnvelope,
     SeizureDiaryUpdateEnvelope,
     SeizureDiaryDeleteEnvelope,
-    SeizureDiaryListData,
     SeizureDiaryDeleteData,
     SeizureDiaryResponse,
-    SeizureDiaryItemResponse,
 )
 from packages.core.datetime_utils import utc_isoformat
 
@@ -95,46 +88,6 @@ async def create_diary(
     )
 
 
-# ── GET /api/v1/seizure-diaries ──────────────────────────────
-@router.get("", response_model=SeizureDiaryListEnvelope)
-async def list_diaries(
-    page: int = Query(1, ge=1),
-    size: int = Query(20, ge=1, le=100),
-    sort: str = Query("start_at_desc"),
-    category: Optional[str] = Query(None),
-    intensity: Optional[str] = Query(None),
-    is_warning: Optional[bool] = Query(None),
-    start_date: Optional[date] = Query(None),
-    end_date: Optional[date] = Query(None),
-    current_user: AuthUser = Depends(require_patient),
-    db: Session = Depends(get_db),
-):
-    patient = _get_patient_or_404(db, current_user.sub)
-    offset = (page - 1) * size
-    total = count_seizure_diaries(
-        db, patient.id,
-        category=category, intensity=intensity, is_warning=is_warning,
-        start_date=start_date, end_date=end_date,
-    )
-    items = list_seizure_diaries(
-        db, patient.id,
-        offset=offset, limit=size, sort=sort,
-        category=category, intensity=intensity, is_warning=is_warning,
-        start_date=start_date, end_date=end_date,
-    )
-    return SeizureDiaryListEnvelope(
-        status="success",
-        message="조회 성공",
-        data=SeizureDiaryListData(
-            total=total,
-            page=page,
-            size=size,
-            items=[SeizureDiaryItemResponse.model_validate(i) for i in items],
-        ),
-    )
-
-
-# ── GET /api/v1/seizure-diaries/{diary_id} ───────────────────
 @router.get("/{diary_id}", response_model=SeizureDiaryDetailEnvelope)
 async def get_diary(
     diary_id: int,

@@ -8,6 +8,10 @@ def _is_sha256_hex(value: str) -> bool:
     return len(value) == 64 and all(char in "0123456789abcdef" for char in value)
 
 
+def _normalize_sha256_hex(value: str) -> str:
+    return value.strip().lower()
+
+
 def _hash_log_fields(expected_hash: str, actual_hash: str) -> dict:
     """전체 해시를 남기지 않고 로그용 해시 요약 필드를 만듭니다."""
     return {
@@ -35,6 +39,7 @@ def compute_and_verify_on_upload(
     target_id: str = "",
 ) -> str:
     computed_hash = compute_sha256_from_bytes(raw_data)
+    expected_hash = _normalize_sha256_hex(expected_hash)
 
     if not _is_sha256_hex(expected_hash):
         access_step(
@@ -81,6 +86,7 @@ def verify_on_read(
     target_id: str = "",
 ) -> bytes:
     file_bytes = read_file_bytes(file_path, storage_type)
+    expected_hash = _normalize_sha256_hex(expected_hash)
 
     if not _is_sha256_hex(expected_hash):
         actual_hash = compute_sha256_from_bytes(file_bytes)
@@ -135,6 +141,7 @@ def verify_file_hash_or_raise(
     action: str = "hash.verify",
 ) -> str:
     actual_hash = compute_sha256_from_file(file_path)
+    expected_hash = _normalize_sha256_hex(expected_hash)
 
     if not _is_sha256_hex(expected_hash):
         access_step(
@@ -170,6 +177,7 @@ def verify_file_hash_or_raise(
         step="hash_verify",
         action=action,
         task_name=task_name,
+        level="debug",
         target=target_id,
         file_path=file_path,
         sha256=actual_hash[:12],

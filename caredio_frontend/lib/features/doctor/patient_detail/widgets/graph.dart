@@ -1,189 +1,398 @@
 import 'dart:math';
-
-import 'package:caredio_frontend/features/doctor/model/patient_detail_model.dart';
+import 'package:caredio_frontend/features/doctor/models/patient_detail_model.dart';
+import 'package:caredio_frontend/shared/dio/dio_client.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
-class Graph extends StatelessWidget {
+class Graph extends StatefulWidget {
   final List<HrvData> data;
-  final String label;
-  final List<double> Function(HrvData) valueSelector;
-  final bool startFromZero;
+  final String featureKey;
+  final int? sessionId;
+  final VoidCallback? onBookmarkSaved;
 
   const Graph({
     super.key,
     required this.data,
-    required this.label,
-    required this.valueSelector,
-    this.startFromZero = false,
+    required this.featureKey,
+    this.sessionId,
+    this.onBookmarkSaved,
   });
 
-  // "0~5" → (0.0, 5.0)
-  (double, double) _parseInterval(String interval) {
-    final parts = interval.split('~');
-    final start = double.tryParse(parts[0].trim()) ?? 0;
-    final end = parts.length > 1
-        ? (double.tryParse(parts[1].trim()) ?? start + 5)
-        : start + 5;
-    return (start, end);
+  @override
+  State<Graph> createState() => _GraphState();
+}
+
+class _GraphState extends State<Graph> {
+  double? _startX;
+  double? _endX;
+
+  void _onTap(LineTouchResponse? response) {
+    final spots = response?.lineBarSpots;
+    if (spots == null || spots.isEmpty) return;
+
+    final x = spots.first.x;
+
+    setState(() {
+      if (_startX == null || _endX != null) {
+        // 첫 탭 or 리셋 후 탭 → 시작점
+        _startX = x;
+        _endX = null;
+      } else {
+        // 두 번째 탭 → 끝점
+        if (x > _startX!) {
+          _endX = x;
+        } else {
+          // 시작보다 앞을 찍으면 시작점 재설정
+          _startX = x;
+          _endX = null;
+        }
+      }
+    });
   }
 
-  // 1.3→2, 8→10, 45→50, 130→200
-  double _niceMax(double value) {
-    if (value <= 0) return 10;
-    final magnitude = pow(10, (log(value) / ln10).floor()).toDouble();
-    final normalized = value / magnitude;
-    double nice;
-    if (normalized <= 1.0)
-      nice = 1;
-    else if (normalized <= 2.0)
-      nice = 2;
-    else if (normalized <= 5.0)
-      nice = 5;
-    else
-      nice = 10;
-    return nice * magnitude;
+  void _resetSelection() => setState(() {
+    _startX = null;
+    _endX = null;
+  });
+
+  DateTime _xToDateTime(double x) {
+    final base = widget.data.first.measuredAt;
+    return base.add(Duration(milliseconds: (x * 1000).toInt()));
   }
 
-  double _niceInterval(double range, int targetTicks) {
-    final rough = range / targetTicks;
-    if (rough <= 0) return 1;
-    final magnitude = pow(10, (log(rough) / ln10).floor()).toDouble();
-    final normalized = rough / magnitude;
-    double nice;
-    if (normalized < 1.5)
-      nice = 1;
-    else if (normalized < 3.5)
-      nice = 2;
-    else if (normalized < 7.5)
-      nice = 5;
-    else
-      nice = 10;
-    return nice * magnitude;
+  String _formatTime(DateTime dt) {
+    final local = dt.toLocal();
+    return '${local.hour.toString().padLeft(2, '0')}:'
+        '${local.minute.toString().padLeft(2, '0')}:'
+        '${local.second.toString().padLeft(2, '0')}';
   }
 
-  // interval 단위로 내림/올림
-  double _snapFloor(double value, double interval) =>
-      (value / interval).floor() * interval;
+  void _showBookmarkDialog() {
+    if (_startX == null || _endX == null) return;
+    if (widget.sessionId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('세션 정보가 없어 북마크를 저장할 수 없습니다')),
+      );
+      return;
+    }
 
-  double _snapCeil(double value, double interval) =>
-      (value / interval).ceil() * interval;
+    final noteController = TextEditingController();
+    final startDt = _xToDateTime(_startX!);
+    final endDt = _xToDateTime(_endX!);
 
-  // 총 측정 시간에 따라 X 레이블 간격 결정
-  double _xLabelInterval(double totalMinutes) {
-    if (totalMinutes > 180) return 60;
-    if (totalMinutes > 60) return 30;
-    if (totalMinutes > 30) return 15;
-    if (totalMinutes > 10) return 10;
-    return 5;
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        title: const Text(
+          '구간 북마크',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF0F6FF),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.access_time,
+                    size: 16,
+                    color: Color(0xFF005FAA),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '${_formatTime(startDt)} ~ ${_formatTime(endDt)}',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: Color(0xFF005FAA),
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: noteController,
+              autofocus: true,
+              maxLines: 3,
+              decoration: InputDecoration(
+                labelText: '메모',
+                hintText: '예: 심박수 급상승 구간',
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: const BorderSide(color: Color(0xFF005FAA)),
+                ),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('취소', style: TextStyle(color: Colors.grey)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF005FAA),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            onPressed: () async {
+              Navigator.pop(ctx);
+              await _saveBookmark(noteController.text, startDt, endDt);
+            },
+            child: const Text('저장', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
   }
 
-  double _chartHeight(double maxY) {
-    if (maxY > 200) return 420;
-    if (maxY > 100) return 350;
-    if (maxY > 50) return 280;
-    return 220;
-  }
+  Future<void> _saveBookmark(
+    String note,
+    DateTime startDt,
+    DateTime endDt,
+  ) async {
+    try {
+      final res = await dio.post(
+        '/api/v1/bookmarks',
+        data: {
+          'session_id': widget.sessionId,
+          'start_at': startDt.toUtc().toIso8601String(),
+          'end_at': endDt.toUtc().toIso8601String(),
+          'note': note,
+          'hrv_metric': widget.featureKey,
+        },
+      );
 
-  double _niceFloor(double value) {
-    if (value <= 0) return 0;
-    final magnitude = pow(10, (log(value) / ln10).floor()).toDouble();
-    final normalized = value / magnitude;
-    double nice;
-    if (normalized < 2.0)
-      nice = 1;
-    else if (normalized < 5.0)
-      nice = 2;
-    else
-      nice = 5;
-    return nice * magnitude;
+      if (!mounted) return;
+
+      if (res.data['status'] == 'success') {
+        _resetSelection();
+        widget.onBookmarkSaved?.call();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('북마크가 저장되었습니다'),
+            backgroundColor: Color(0xFF005FAA),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('저장에 실패했습니다'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } catch (e) {
+      debugPrint('[Bookmark] 저장 오류: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('오류가 발생했습니다'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (data.isEmpty) return const SizedBox.shrink();
+    final base = widget.data.first.measuredAt;
 
-    final values = data.map((d) => valueSelector(d).first).toList();
-    final rawMin = values.reduce(min);
-    final rawMax = values.reduce(max);
-    final range = rawMax - rawMin;
+    final spots = widget.data
+        .where((p) => p.features[widget.featureKey] != null)
+        .map((p) {
+          final x = p.measuredAt.difference(base).inMilliseconds / 1000.0;
+          final y = p.features[widget.featureKey]!;
+          return FlSpot(x, y);
+        })
+        .toList();
 
-    final interval = _niceInterval(range == 0 ? rawMax : range, 5);
+    if (spots.isEmpty) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            getUnitLabel(widget.featureKey),
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          const Text('데이터 없음', style: TextStyle(color: Colors.grey)),
+        ],
+      );
+    }
 
-    final minY = startFromZero ? 0.0 : _snapFloor(rawMin, interval);
-    final maxY = _snapCeil(rawMax, interval);
-    // maxY == minY 방어 (모든 값이 같을 때)
-    final safeMaxY = maxY == minY ? minY + interval * 5 : maxY;
+    final ys = spots.map((s) => s.y).toList();
+    final minY = ys.reduce(min);
+    final maxY = ys.reduce(max);
+    final padding = (maxY - minY) == 0 ? 1.0 : (maxY - minY) * 0.1;
 
-    final useDecimal = interval < 1; // 소수점 단위일 때만 .1 표시
-
-    // 구간 중간값을 x 좌표로 → "0~5" 데이터는 x=2.5에 찍힘
-    final spots = data.map((d) {
-      final (start, end) = _parseInterval(d.interval);
-      return FlSpot((start + end) / 2, valueSelector(d).first);
-    }).toList();
-
-    final (firstStart, _) = _parseInterval(data.first.interval);
-    final (_, lastEnd) = _parseInterval(data.last.interval);
-    final xRange = lastEnd - firstStart;
-    final totalDuration = lastEnd - firstStart;
-    final xInterval = _niceInterval(xRange, 6);
+    final hasStart = _startX != null;
+    final hasRange = _startX != null && _endX != null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
+        // 헤더 + 리셋 버튼
+        Row(
+          children: [
+            Text(
+              getUnitLabel(widget.featureKey),
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const Spacer(),
+            if (hasStart)
+              TextButton.icon(
+                onPressed: _resetSelection,
+                icon: const Icon(Icons.close, size: 14),
+                label: const Text('선택 초기화', style: TextStyle(fontSize: 12)),
+                style: TextButton.styleFrom(foregroundColor: Colors.grey),
+              ),
+          ],
+        ),
+
+        // 선택 상태 힌트
+        if (widget.sessionId != null) ...[
+          const SizedBox(height: 4),
+          Text(
+            hasRange
+                ? '구간이 선택되었습니다. 북마크를 저장해보세요.'
+                : hasStart
+                ? '종료 지점을 선택하세요'
+                : '그래프를 탭하여 시작 지점을 선택하세요',
+            style: TextStyle(
+              fontSize: 11,
+              color: hasRange ? const Color(0xFF005FAA) : Colors.grey,
+            ),
+          ),
+        ],
+
         const SizedBox(height: 8),
+
         SizedBox(
-          height: _chartHeight(maxY),
+          height: 200,
           child: LineChart(
             LineChartData(
-              minX: firstStart,
-              maxX: lastEnd,
-              minY: minY,
-              maxY: safeMaxY,
+              minX: 0,
+              maxX: spots.last.x,
+              minY: minY - padding,
+              maxY: maxY + padding,
 
-              lineTouchData: LineTouchData(
-                // ✅ 여기
-                touchTooltipData: LineTouchTooltipData(
-                  getTooltipItems: (touchedSpots) {
-                    return touchedSpots.map((spot) {
-                      final d = data[spot.spotIndex];
-                      final value = valueSelector(d).first;
+              // 구간 하이라이트
+              rangeAnnotations: hasRange
+                  ? RangeAnnotations(
+                      verticalRangeAnnotations: [
+                        VerticalRangeAnnotation(
+                          x1: _startX!,
+                          x2: _endX!,
+                          color: const Color(
+                            0xFF005FAA,
+                          ).withValues(alpha: 0.15),
+                        ),
+                      ],
+                    )
+                  : null,
 
-                      return LineTooltipItem(
-                        '${d.interval}\n${value}',
-                        const TextStyle(color: Colors.white),
-                      );
-                    }).toList();
-                  },
-                ),
-              ),
+              // 시작/끝 마커선
+              extraLinesData: hasStart
+                  ? ExtraLinesData(
+                      verticalLines: [
+                        VerticalLine(
+                          x: _startX!,
+                          color: const Color(0xFF005FAA),
+                          strokeWidth: 1.5,
+                          dashArray: [4, 4],
+                          label: VerticalLineLabel(
+                            show: true,
+                            alignment: Alignment.topRight,
+                            labelResolver: (_) => '시작',
+                            style: const TextStyle(
+                              fontSize: 10,
+                              color: Color(0xFF005FAA),
+                            ),
+                          ),
+                        ),
+                        if (hasRange)
+                          VerticalLine(
+                            x: _endX!,
+                            color: const Color(0xFF005FAA),
+                            strokeWidth: 1.5,
+                            dashArray: [4, 4],
+                            label: VerticalLineLabel(
+                              show: true,
+                              alignment: Alignment.topLeft,
+                              labelResolver: (_) => '종료',
+                              style: const TextStyle(
+                                fontSize: 10,
+                                color: Color(0xFF005FAA),
+                              ),
+                            ),
+                          ),
+                      ],
+                    )
+                  : null,
+
               lineBarsData: [
                 LineChartBarData(
                   spots: spots,
                   isCurved: false,
                   color: Colors.blue,
                   dotData: const FlDotData(show: false),
+                  belowBarData: BarAreaData(
+                    show: true,
+                    color: Colors.blue.withValues(alpha: 0.1),
+                  ),
                 ),
               ],
+
+              lineTouchData: LineTouchData(
+                handleBuiltInTouches: true,
+                touchCallback: (event, response) {
+                  if (event is FlTapUpEvent) {
+                    _onTap(response);
+                  }
+                },
+                touchTooltipData: LineTouchTooltipData(
+                  getTooltipItems: (spots) => spots
+                      .map(
+                        (s) => LineTooltipItem(
+                          s.y.toStringAsFixed(2),
+                          const TextStyle(color: Colors.white, fontSize: 11),
+                        ),
+                      )
+                      .toList(),
+                ),
+              ),
+
               titlesData: FlTitlesData(
                 bottomTitles: AxisTitles(
-                  axisNameWidget: const Padding(
-                    padding: EdgeInsets.only(top: 4),
-                    child: Text('시간 (분)', style: TextStyle(fontSize: 11)),
+                  axisNameWidget: const Text(
+                    '경과 시간 (초)',
+                    style: TextStyle(fontSize: 11),
                   ),
-                  axisNameSize: 22,
+                  axisNameSize: 20,
                   sideTitles: SideTitles(
                     showTitles: true,
-                    interval: xInterval,
-                    getTitlesWidget: (value, meta) {
-                      // fl_chart가 minX/maxX 끝에 자동으로 레이블을 붙이므로 제거
-                      if (value == meta.min || value == meta.max) {
+                    getTitlesWidget: (v, m) {
+                      if (v == m.min || v == m.max) {
                         return const SizedBox.shrink();
                       }
+
                       return Text(
-                        value.toInt().toString(),
+                        v.toInt().toString(),
                         style: const TextStyle(fontSize: 10),
                       );
                     },
@@ -193,17 +402,10 @@ class Graph extends StatelessWidget {
                   sideTitles: SideTitles(
                     showTitles: true,
                     reservedSize: 52,
-                    interval: interval,
-                    getTitlesWidget: (value, _) {
-                      final text = useDecimal
-                          ? value.toStringAsFixed(1)
-                          : value.toInt().toString();
-                      return Text(
-                        text,
-                        style: const TextStyle(fontSize: 10),
-                        textAlign: TextAlign.right,
-                      );
-                    },
+                    getTitlesWidget: (v, _) => Text(
+                      v.toStringAsFixed(1),
+                      style: const TextStyle(fontSize: 10),
+                    ),
                   ),
                 ),
                 topTitles: const AxisTitles(
@@ -218,7 +420,50 @@ class Graph extends StatelessWidget {
             ),
           ),
         ),
+
+        // 북마크 저장 버튼
+        if (hasRange && widget.sessionId != null) ...[
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerRight,
+            child: ElevatedButton.icon(
+              onPressed: _showBookmarkDialog,
+              icon: const Icon(Icons.bookmark_add, size: 16),
+              label: const Text('북마크 저장'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF005FAA),
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+            ),
+          ),
+        ],
       ],
     );
+  }
+}
+
+String getUnitLabel(String label) {
+  switch (label) {
+    case 'MeanNN':
+    case 'SDNN':
+    case 'RMSSD':
+    case 'SD1':
+    case 'SD2':
+      return '$label (ms)';
+    case 'pNN50':
+    case 'pNN20':
+      return '$label (%)';
+    case 'LF':
+    case 'HF':
+      return '$label (ms²)';
+    default:
+      return label;
   }
 }
