@@ -1,12 +1,11 @@
-import 'dart:io';
 import 'package:caredio_frontend/features/patient/layout/app_page_layout.dart';
 import 'package:caredio_frontend/features/patient/record/models/diary_model.dart';
 import 'package:caredio_frontend/features/patient/record/widgets/record_date_picker.dart';
 import 'package:caredio_frontend/shared/dio/dio_client.dart';
 import 'package:caredio_frontend/theme/app_colors.dart';
 import 'package:dio/dio.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
@@ -14,7 +13,6 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'dart:convert';
 import 'dart:developer' as dev;
-import 'package:path_provider/path_provider.dart';
 
 class RecordScreen extends StatefulWidget {
   const RecordScreen({super.key});
@@ -289,9 +287,10 @@ class _RecordScreenState extends State<RecordScreen> {
         final patientName = responses.data['username'];
 
         final fileName = '${patientName}_${year}년_${month}월_레포트.pdf';
+        final serverUrl = dotenv.env['WINDOWS_SERVER_URL'];
 
         await dio.post(
-          'http://192.168.30.157:8080',
+          serverUrl!,
           data: Stream.fromIterable([bytes]),
           options: Options(
             headers: {
