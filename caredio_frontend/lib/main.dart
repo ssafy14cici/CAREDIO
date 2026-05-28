@@ -47,10 +47,6 @@ void main() async {
           body: '저장 위치 : ${file.path}',
         );
 
-        notification.onClickAction = (notificationId) async {
-          await Process.run('explorer.exe', ['/select,', dir.path]);
-        };
-
         await notification.show();
 
         request.response.statusCode = 200;
