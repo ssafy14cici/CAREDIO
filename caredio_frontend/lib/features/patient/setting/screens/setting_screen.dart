@@ -1,4 +1,4 @@
-import 'package:caredio_frontend/features/patient/layout/AppPageLayout.dart';
+import 'package:caredio_frontend/features/patient/layout/app_page_layout.dart';
 import 'package:caredio_frontend/features/patient/setting/widgets/setting_info_box.dart';
 import 'package:caredio_frontend/shared/dio/dio_client.dart';
 import 'package:flutter/material.dart';
@@ -47,7 +47,7 @@ class _SettingScreenState extends State<SettingScreen> {
         emergencyContacts = contacts['data']['items'];
       });
     } catch (e) {
-      print("데이터 로드 실패: $e");
+      debugPrint("데이터 로드 실패: $e");
 
       if (!mounted) return;
 
@@ -221,6 +221,7 @@ class _SettingScreenState extends State<SettingScreen> {
               TextButton(
                 onPressed: () async {
                   await logout();
+                  if (!context.mounted) return;
                   Navigator.of(context).pop();
                   context.go('/');
                 },

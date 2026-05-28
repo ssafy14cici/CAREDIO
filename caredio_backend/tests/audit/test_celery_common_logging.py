@@ -15,6 +15,7 @@ def _parse(path: Path) -> ast.AST:
     return ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
 
 
+# Celery 태스크가 직접 log 호출 없이 celery_step만 사용하는 테스트
 def test_celery_logging_does_not_use_direct_log_calls():
     offenders = []
     for path in CELERY_LOG_FILES:
@@ -26,6 +27,7 @@ def test_celery_logging_does_not_use_direct_log_calls():
     assert offenders == []
 
 
+# celery_step 호출이 모두 한 줄로 작성된 테스트
 def test_celery_step_calls_are_one_line():
     offenders = []
     for path in CELERY_LOG_FILES:
@@ -37,6 +39,7 @@ def test_celery_step_calls_are_one_line():
     assert offenders == []
 
 
+# Celery 태스크 실패 시 Audit DB에 기록하는 테스트
 def test_task_audit_log_records_celery_failure_in_audit_db():
     from packages.core.audit.log_helper import task_audit_log
 

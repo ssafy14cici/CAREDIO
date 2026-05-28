@@ -1,7 +1,7 @@
 import 'package:caredio_frontend/features/auth/auth_service.dart';
 import 'package:caredio_frontend/features/patient/csv_upload/widgets/graph.dart';
-import 'package:caredio_frontend/features/patient/layout/AppPageLayout.dart';
-import 'package:caredio_frontend/features/patient/model/csv_upload_model.dart';
+import 'package:caredio_frontend/features/patient/layout/app_page_layout.dart';
+import 'package:caredio_frontend/features/patient/models/csv_upload_model.dart';
 import 'package:caredio_frontend/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
@@ -49,7 +49,7 @@ class _CsvUploadScreenState extends State<CsvUploadScreen> {
         });
       }
     } catch (e) {
-      print('파일 선택 중 에러: $e');
+      debugPrint('파일 선택 중 에러: $e');
     } finally {
       if (mounted) setState(() => _isPickingFile = false);
     }
@@ -112,13 +112,12 @@ class _CsvUploadScreenState extends State<CsvUploadScreen> {
         });
 
         final startIdx = seq * chunkSize;
-        final endIdx = (startIdx + chunkSize).clamp(0, lines.length) as int;
+        final endIdx = (startIdx + chunkSize).clamp(0, lines.length);
         if (startIdx >= lines.length) break;
 
         setState(() {
-          final graphEnd =
-              (startIdx + chunkSize).clamp(0, parsed.length) as int;
-          final graphStart = (graphEnd - 500).clamp(0, graphEnd) as int;
+          final graphEnd = (startIdx + chunkSize).clamp(0, parsed.length);
+          final graphStart = (graphEnd - 500).clamp(0, graphEnd);
           myChartData = parsed.sublist(graphStart, graphEnd);
         });
 
@@ -133,10 +132,7 @@ class _CsvUploadScreenState extends State<CsvUploadScreen> {
               .add(Duration(seconds: seq * 10))
               .toIso8601String(),
           'duration': 10,
-          'file': await MultipartFile.fromBytes(
-            bytes,
-            filename: 'chunk_$seq.csv',
-          ),
+          'file': MultipartFile.fromBytes(bytes, filename: 'chunk_$seq.csv'),
           'hash': hash,
           'send_time': DateTime.now().toUtc().toIso8601String(),
         });
@@ -147,7 +143,7 @@ class _CsvUploadScreenState extends State<CsvUploadScreen> {
         await Future.delayed(const Duration(milliseconds: 1500));
       }
     } catch (e) {
-      print('업로드 중 에러 발생: $e');
+      debugPrint('업로드 중 에러 발생: $e');
       setState(() => isStarted = false);
       if (!mounted) return;
 
@@ -171,9 +167,9 @@ class _CsvUploadScreenState extends State<CsvUploadScreen> {
               'final_seq_no': lastSentSeq < 0 ? 0 : lastSentSeq,
             },
           );
-          print("세션 종료 완료 (마지막 seq: $lastSentSeq)");
+          debugPrint("세션 종료 완료 (마지막 seq: $lastSentSeq)");
         } catch (e) {
-          print("세션 종료 중 에러: $e");
+          debugPrint("세션 종료 중 에러: $e");
         }
       }
 
@@ -221,7 +217,7 @@ class _CsvUploadScreenState extends State<CsvUploadScreen> {
 
         setState(() {
           remainingTimeText =
-              '이전 세션 종료 중...\n${retryAfter}초 후 자동 재시도 (${i + 1}/$maxRetry)';
+              '이전 세션 종료 중...\n$retryAfter초 후 자동 재시도 (${i + 1}/$maxRetry)';
         });
 
         await Future.delayed(Duration(seconds: int.parse(retryAfter)));

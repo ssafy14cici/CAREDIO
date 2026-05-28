@@ -1,5 +1,5 @@
 import 'dart:math';
-import 'package:caredio_frontend/features/doctor/model/patient_detail_model.dart';
+import 'package:caredio_frontend/features/doctor/models/patient_detail_model.dart';
 import 'package:caredio_frontend/shared/dio/dio_client.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
@@ -196,7 +196,7 @@ class _GraphState extends State<Graph> {
         );
       }
     } catch (e) {
-      print('[Bookmark] 저장 오류: $e');
+      debugPrint('[Bookmark] 저장 오류: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -298,7 +298,9 @@ class _GraphState extends State<Graph> {
                         VerticalRangeAnnotation(
                           x1: _startX!,
                           x2: _endX!,
-                          color: const Color(0xFF005FAA).withOpacity(0.15),
+                          color: const Color(
+                            0xFF005FAA,
+                          ).withValues(alpha: 0.15),
                         ),
                       ],
                     )
@@ -351,7 +353,7 @@ class _GraphState extends State<Graph> {
                   dotData: const FlDotData(show: false),
                   belowBarData: BarAreaData(
                     show: true,
-                    color: Colors.blue.withOpacity(0.1),
+                    color: Colors.blue.withValues(alpha: 0.1),
                   ),
                 ),
               ],
@@ -385,8 +387,10 @@ class _GraphState extends State<Graph> {
                   sideTitles: SideTitles(
                     showTitles: true,
                     getTitlesWidget: (v, m) {
-                      if (v == m.min || v == m.max)
+                      if (v == m.min || v == m.max) {
                         return const SizedBox.shrink();
+                      }
+
                       return Text(
                         v.toInt().toString(),
                         style: const TextStyle(fontSize: 10),

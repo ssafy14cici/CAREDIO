@@ -58,6 +58,7 @@ class DbStub:
         return QueryStub(self.rows)
 
 
+# feature payload가 None일 때 500 오류 없이 처리하는 테스트
 def test_result_detail_handles_empty_feature_payload_without_500():
     session = SimpleNamespace(id=48, patient_id=2, start_at=datetime.now(timezone.utc), end_at=None, status="COMPLETED")
     feature = SimpleNamespace(id=1, features=None)
@@ -68,6 +69,7 @@ def test_result_detail_handles_empty_feature_payload_without_500():
     assert data["features"] == [{"measured_at": data["features"][0]["measured_at"]}]
 
 
+# preprocessing row가 없어도 feature 데이터를 유지하는 테스트
 def test_result_detail_keeps_feature_when_preprocessing_row_is_missing():
     session = SimpleNamespace(id=48, patient_id=2, start_at=datetime.now(timezone.utc), end_at=None, status="COMPLETED")
     feature = SimpleNamespace(id=1, features={"mean_hr": 72.5})

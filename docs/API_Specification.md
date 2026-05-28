@@ -27,7 +27,7 @@ FastAPI에서 생성한 OpenAPI 원본(`docs/API_OpenAPI.json`)을 기준으로 
 
 ## 4. Endpoint 그룹 요약
 
-총 Endpoint 수: **40개**
+총 Endpoint 수: **43개**
 
 | Tag | Endpoint Count |
 |---|---:|
@@ -37,9 +37,9 @@ FastAPI에서 생성한 OpenAPI 원본(`docs/API_OpenAPI.json`)을 기준으로 
 | medication-diary | 5 |
 | seizure-diary | 4 |
 | emergency-contact | 6 |
-| diary | 1 |
+| diary | 2 |
 | assignments | 5 |
-| audit | 1 |
+| audit | 3 |
 | bookmark | 4 |
 | alert | 3 |
 
@@ -105,15 +105,15 @@ FastAPI에서 생성한 OpenAPI 원본(`docs/API_OpenAPI.json`)을 기준으로 
 
 | Method | Endpoint | Summary | Auth |
 |---|---|---|---|
-| `GET` | `/api/v1/diary/search` | Search Diaries | Required |
 | `GET` | `/api/v1/diary/search/monthly` | Search Monthly Diaries | Required |
+| `GET` | `/api/v1/diary/search` | Search Diaries | Required |
 
 ### 5.8 assignments
 
 | Method | Endpoint | Summary | Auth |
 |---|---|---|---|
-| `POST` | `/api/v1/assignments` | Assign Patient | Required |
 | `GET` | `/api/v1/assignments` | List Assigned Patients | Required |
+| `POST` | `/api/v1/assignments` | Assign Patient | Required |
 | `GET` | `/api/v1/assignments/unassigned-patients` | List Unassigned Patient Candidates | Required |
 | `GET` | `/api/v1/assignments/{patient_id}` | Get Assigned Patient Detail | Required |
 | `DELETE` | `/api/v1/assignments/{patient_id}` | Unassign Patient | Required |
@@ -123,13 +123,15 @@ FastAPI에서 생성한 OpenAPI 원본(`docs/API_OpenAPI.json`)을 기준으로 
 | Method | Endpoint | Summary | Auth |
 |---|---|---|---|
 | `GET` | `/api/v1/audit-logs` | Get Audit Logs | Not declared |
+| `GET` | `/api/v1/audit-logs/status` | Get Audit Status | Not declared |
+| `GET` | `/api/v1/audit-logs/{audit_id}` | Get Audit Log | Not declared |
 
 ### 5.10 bookmark
 
 | Method | Endpoint | Summary | Auth |
 |---|---|---|---|
-| `POST` | `/api/v1/bookmarks` | Create Bookmark | Required |
 | `GET` | `/api/v1/bookmarks` | List Bookmarks | Required |
+| `POST` | `/api/v1/bookmarks` | Create Bookmark | Required |
 | `PATCH` | `/api/v1/bookmarks/{bookmark_id}` | Update Bookmark | Required |
 | `DELETE` | `/api/v1/bookmarks/{bookmark_id}` | Delete Bookmark | Required |
 

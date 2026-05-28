@@ -1,4 +1,4 @@
-import 'package:caredio_frontend/features/patient/model/csv_upload_model.dart';
+import 'package:caredio_frontend/features/patient/models/csv_upload_model.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 

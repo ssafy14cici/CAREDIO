@@ -49,6 +49,9 @@ def _signal_seen_at(signal: Signal):
 @worker_ready.connect
 def on_worker_ready(sender, **kwargs):
     celery_step("worker_recovery_start", task_name=TASK_NAME)
+    redis_buffer.flushdb()
+    redis_signal.flushdb()
+    redis_feature.flushdb()
     db = SessionLocal()
     try:
         sessions = (

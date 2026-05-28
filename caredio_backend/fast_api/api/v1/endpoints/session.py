@@ -8,7 +8,6 @@ from uuid import uuid4
 from packages.core.audit.log_helper import access_log, access_step
 from packages.core.datetime_utils import ensure_aware_utc, utc_isoformat
 from packages.core.hash_util import compute_sha256_from_bytes
-from packages.core.realtime_events import publish_active_session_changed, publish_patient_event
 
 import numpy as np
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
@@ -188,7 +187,6 @@ def _close_existing_session_before_replacement(db: Session, patient_id: int) -> 
     )
 
     complete_session.apply_async(args=[existing_session.id])
-    publish_active_session_changed(db, patient_id, reason="SESSION_SUPERSEDING")
     access_step(
         "api_session_start",
         step="existing_session_close_enqueued",
@@ -369,7 +367,7 @@ def _assert_patient_owns_session(session, patient_id: int) -> None:
 
 
 @router.get("/active")
-@access_log(task_name="session.active")
+@access_log(task_name="session.active", success_to_audit=False)
 def get_active_session(
     patient_id: int,
     current_user: AuthUser = Depends(require_role("doctor")),
@@ -390,8 +388,7 @@ def get_active_session(
 
     active_session = get_active_recording_session_by_patient(db, patient_id)
     if not active_session:
-        access_step("api_session_active", step="validation_failed", task_name="session.active", level="warning", reason="active_session_not_found", patient_id=patient_id)
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Active session not found")
+        return {"status": "success", "data": None}
 
     access_step("api_session_active", step="active_session_found", task_name="session.active", patient_id=patient_id, session_id=active_session.id, session_status=active_session.status)
     return {
@@ -448,16 +445,6 @@ def start_record(
         terminate_session_by_timeout.apply_async(args=[session.id], countdown=3600)
 
         access_step("api_session_start", step="session_start_success", task_name="session.start", patient_id=patient.id, session_id=session.id, session_status=RecordSessionStatusEnum.RECORDING.value, fs=body.fs, upload_type="STREAM")
-
-        publish_patient_event(
-            patient_id=patient.id,
-            event_type="SESSION_STARTED",
-            data={
-                "session_id": session.id,
-                "session_status": RecordSessionStatusEnum.RECORDING.value,
-            },
-        )
-        publish_active_session_changed(db, patient.id, reason="SESSION_STARTED")
 
         return StartRecordResponse(
             session_id=session.id,
@@ -591,28 +578,10 @@ async def send_record(
                 last_seen_at=last_seen_at.isoformat(),
                 last_seen_source="received_at" if last_signal and last_signal.received_at else "send_at",
             )
-            publish_patient_event(
-                patient_id=patient.id,
-                event_type="SESSION_TIMEOUT",
-                data={
-                    "session_id": session_id,
-                    "session_status": RecordSessionStatusEnum.TIMEOUT.value,
-                },
-            )
-            publish_active_session_changed(db, patient.id, reason="SESSION_TIMEOUT")
         # 이미 TIMEOUT으로 마킹된 세션에 다음 신호가 들어옴 → TIMEOUT_PROCESSING 으로 전이
         elif entry_status == RecordSessionStatusEnum.TIMEOUT.value:
             update_session(db, session_id, status=RecordSessionStatusEnum.TIMEOUT_PROCESSING.value)
             access_step("api_signal_send", step="session_timeout_processing", task_name="session.send", session_id=session_id)
-            publish_patient_event(
-                patient_id=patient.id,
-                event_type="SESSION_TIMEOUT_PROCESSING",
-                data={
-                    "session_id": session_id,
-                    "session_status": RecordSessionStatusEnum.TIMEOUT_PROCESSING.value,
-                },
-            )
-            publish_active_session_changed(db, patient.id, reason="SESSION_TIMEOUT_PROCESSING")
 
         # 중복 검사: 같은 session_id + seq_no 가 이미 있으면 차단. 갭/역순/시작값은 허용.
         duplicate = (
@@ -646,11 +615,6 @@ async def send_record(
         signal_file.write_bytes(raw_bytes)
 
         # 4. 해시 계산 (클라이언트가 안 보내면 서버에서 생성)
-        # computed_hash = hashlib.sha256(raw_bytes).hexdigest()
-        # if hash and hash != computed_hash:
-        #     signal_file.unlink(missing_ok=True)
-        #     raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Hash mismatch.")
-        # 4. ★ 해시 검증 (새 hash_util 사용) ★
         computed_hash, hash_unreliable_reason = _compute_hash_status(
             raw_bytes,
             hash,
@@ -864,17 +828,6 @@ def finish_record(
         )
 
         access_step("api_session_finish", step="session_finishing", task_name="session.finish", session_id=body.session_id, patient_id=patient.id, final_seq_no=body.final_seq_no, session_status=new_status)
-
-        publish_patient_event(
-            patient_id=patient.id,
-            event_type="SESSION_FINISHING",
-            data={
-                "session_id": body.session_id,
-                "session_status": new_status,
-                "final_seq_no": body.final_seq_no,
-            },
-        )
-        publish_active_session_changed(db, patient.id, reason="SESSION_FINISHING")
 
         structlog.contextvars.bind_contextvars(
             audit_content_extra={

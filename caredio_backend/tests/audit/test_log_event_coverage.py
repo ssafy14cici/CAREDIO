@@ -34,7 +34,7 @@ os.environ.setdefault("KEYCLOAK_ISSUER_URL", "http://127.0.0.1:8080/realms/ocean
 os.environ.setdefault("KEYCLOAK_JWKS_URL", "http://127.0.0.1:8080/realms/oceansbio/protocol/openid-connect/certs")
 os.environ.setdefault("KEYCLOAK_AUDIENCE", "oceansbio-backend")
 
-from packages.core.audit.audit_log import record_celery_task_failure, update_audit_celery_status, update_audit_content_celery
+from packages.core.audit.audit_log import record_celery_task_failure, update_audit_content_celery
 from packages.core.audit.constants import AuditResult
 from packages.core.audit.log_helper import access_log, access_step, celery_step, task_audit_log
 
@@ -129,6 +129,7 @@ def _write_log_snapshot(logs):
     LOG_SNAPSHOT_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+# 선언된 모든 log event가 추적 필드와 함께 실행되는 테스트
 def test_declared_common_log_events_are_exercised_with_trace_fields():
     assert DECLARED_COMMON_LOG_EVENTS, "No access_step/celery_step events were discovered."
 
@@ -162,6 +163,7 @@ def test_declared_common_log_events_are_exercised_with_trace_fields():
         assert row["seq_no"]
 
 
+# access_log 성공 시 event_type이 포함된 audit content를 삽입하는 테스트
 def test_access_log_success_inserts_audit_content_with_extra_event_type():
     structlog.contextvars.clear_contextvars()
     structlog.contextvars.bind_contextvars(
@@ -199,6 +201,7 @@ def test_access_log_success_inserts_audit_content_with_extra_event_type():
     structlog.contextvars.clear_contextvars()
 
 
+# access_log 실패 시 exception reason을 정규화하고 audit row를 유지하는 테스트
 def test_access_log_failure_normalizes_exception_reason_and_keeps_audit_row():
     structlog.contextvars.clear_contextvars()
     structlog.contextvars.bind_contextvars(task_id="api-task-2", request_id="request-fail-1", method="POST", path="/api/v1/session/finish")
@@ -221,6 +224,7 @@ def test_access_log_failure_normalizes_exception_reason_and_keeps_audit_row():
     structlog.contextvars.clear_contextvars()
 
 
+# task_audit_log가 성공/실패 시 로그를 기록하고 실패 audit을 생성하는 테스트
 def test_task_audit_log_success_and_failure_emit_logs_and_failure_audit():
     task_self = SimpleNamespace(request=SimpleNamespace(id="celery-task-1"))
 
@@ -249,20 +253,19 @@ def test_task_audit_log_success_and_failure_emit_logs_and_failure_audit():
     mock_status_update.assert_called_once_with(77, "celery.test_task")
 
 
+# Celery audit 이벤트가 append-only insert row로 기록되는 테스트
 def test_celery_audit_events_are_append_only_insert_rows():
     audit_db = MagicMock()
     with patch("packages.core.audit.audit_log.AuditSessionLocal", return_value=audit_db):
         assert update_audit_content_celery(task_key="s3_migration", request_id="request-finish-1", session_id=88, task_name="session.finish", celery_content={"status": "success", "uploaded": 3})
-        assert update_audit_celery_status(task_key="complete_session", status="failed", celery_task_id="celery-task-2", request_id="request-finish-1", session_id=88, task_name="session.finish", error_type="RuntimeError", result=AuditResult.FAILED)
         assert record_celery_task_failure(session_id=88, task_name="celery.complete_session", celery_task_id="celery-task-3", request_id="request-finish-1", exception={"type": "RuntimeError", "reason": "task_exception", "message": "boom"})
 
-    assert audit_db.add.call_count == 3
+    assert audit_db.add.call_count == 2
     rows = [call.args[0] for call in audit_db.add.call_args_list]
-    assert [row.service_name for row in rows] == ["celery-worker", "celery-worker", "celery-worker"]
+    assert [row.service_name for row in rows] == ["celery-worker", "celery-worker"]
     assert rows[0].task_name == "session.finish.s3_migration"
     assert rows[0].content["event_type"] == "celery_audit_event"
-    assert rows[1].task_name == "session.finish.complete_session"
+    assert rows[1].task_name == "session.pipeline.failed"
     assert rows[1].result == AuditResult.FAILED
-    assert rows[2].task_name == "session.pipeline.failed"
-    assert rows[2].content["event_type"] == "celery_task_failure"
-    assert rows[2].content["pipeline_result"] == "failed"
+    assert rows[1].content["event_type"] == "celery_task_failure"
+    assert rows[1].content["pipeline_result"] == "failed"

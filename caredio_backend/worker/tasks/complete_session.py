@@ -8,7 +8,6 @@ from worker.pipeline.buffer import buffer_length
 from worker.pipeline.signal import window_length, get_window, clear_window
 from worker.pipeline.feature import get_features, clear_features
 from worker.task_common import redis_buffer, acquire_session_complete_lock, release_session_complete_lock
-from packages.core.realtime_events import publish_active_session_changed, publish_patient_event
 from packages.core.audit.audit_log import update_audit_content_celery
 from packages.core.audit.log_helper import celery_step, task_audit_log
 from packages.db.session import SessionLocal
@@ -107,11 +106,9 @@ def complete_session(self, session_id: int, request_id: str | None = None):
         raise self.retry(countdown=RETRY_COUNTDOWN)
 
     db = SessionLocal()
-    patient_id = None
     try:
         session = db.query(RecordSession).filter(RecordSession.id == session_id).first()
         session_status = session.status if session else None
-        patient_id = session.patient_id if session else None
 
         has_gap = (
             db.query(Signal)
@@ -127,17 +124,6 @@ def complete_session(self, session_id: int, request_id: str | None = None):
         else:
             update_session(db, session_id, status=final_status)
             celery_step("session_completed", task_name=TASK_NAME, session_id=session_id, status=final_status)
-
-            if patient_id is not None:
-                publish_patient_event(
-                    patient_id=patient_id,
-                    event_type="SESSION_COMPLETED",
-                    data={
-                        "session_id": session_id,
-                        "session_status": final_status,
-                    },
-                )
-                publish_active_session_changed(db, patient_id, reason="SESSION_COMPLETED")
     finally:
         db.close()
         release_session_complete_lock(session_id)

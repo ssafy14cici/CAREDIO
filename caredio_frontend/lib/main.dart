@@ -5,7 +5,6 @@ import 'package:path_provider/path_provider.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:caredio_frontend/core/deeplink/deeplink_service.dart';
 import 'package:caredio_frontend/features/auth/auth_service.dart';
-import 'package:caredio_frontend/features/auth/auth_token.dart';
 import 'package:caredio_frontend/shared/dio/dio_client.dart';
 import 'package:flutter/material.dart';
 import 'routes/app_router.dart';
@@ -146,12 +145,14 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
 class AuthController {
   static Future<void> handleLoginCode(String code) async {
-    final verifier = getStoredCodeVerifier();
+    final verifier = await getStoredCodeVerifier();
     if (verifier == null) return;
 
-    await handleAuthorizationCode(code, verifier);
+    final result = await handleAuthorizationCode(code, verifier);
+    if (result == null) return;
 
-    // 라우팅 (여기서만)
-    appRouter.go('/patient-root-tab');
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      appRouter.go('/patient-root-tab');
+    });
   }
 }
