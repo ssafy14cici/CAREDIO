@@ -54,6 +54,7 @@ dependencies:
   web_socket_channel: ^3.0.3
   local_notifier: ^0.1.6
   shared_preferences: ^2.5.5
+  flutter_dotenv: ^6.0.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -79,6 +80,7 @@ flutter:
   assets:
     - assets/images/
     - assets/alarm.mp3
+    - .env
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
